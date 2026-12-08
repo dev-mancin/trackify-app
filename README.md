@@ -63,9 +63,9 @@ En **Database > Extensions** activa:
 ### 3. Crear las tablas y funciones
 En **SQL Editor > New query**:
 - Opción rápida: pega todo el contenido de [`supabase/setup-all.sql`](supabase/setup-all.sql) y pulsa **Run**.
-- Opción por pasos: ejecuta en orden `supabase/migrations/0001` a `0013`.
+- Opción por pasos: ejecuta en orden `supabase/migrations/0001` a `0014`.
 
-Esto crea las 14 tablas con Row Level Security, las funciones, los triggers, el bucket público `photos` para fotos y las reglas de acceso. Si Supabase avisa de "destructive operation" (por los `drop function if exists`), confirma: es seguro en una base nueva.
+Esto crea las 14 tablas con Row Level Security (y una auditoría de movimientos a prueba de manipulación), las funciones, los triggers, el bucket público `photos` para fotos y las reglas de acceso. Si Supabase avisa de "destructive operation" (por los `drop function if exists`), confirma: es seguro en una base nueva.
 
 ### 4. Copiar URL y clave
 En **Project Settings > API** copia:
