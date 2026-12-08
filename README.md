@@ -2,7 +2,7 @@
 
 **Tus gastos, solos o en familia.** App gratuita y de código abierto para Android y iPhone: lleva tus finanzas personales y comparte gastos en grupo con tu pareja, hijos o familia, con avisos en el celular.
 
-> Desarrollado por **dev-mancin** · Hecho con la colaboración de **Claude** (Anthropic)
+> Desarrollado por **dev-mancin**
 
 ## Qué hace
 
