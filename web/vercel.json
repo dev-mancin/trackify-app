@@ -1,0 +1,4 @@
+{
+  "cleanUrls": false,
+  "rewrites": [{ "source": "/app/:path*", "destination": "/app/index.html" }]
+}

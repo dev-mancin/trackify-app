@@ -1,0 +1,125 @@
+import { Ionicons } from '@expo/vector-icons';
+import { useRouter } from 'expo-router';
+import { useEffect, useState } from 'react';
+import { Linking, Pressable, View } from 'react-native';
+
+import { useCreateCategory, useSummary } from '@/lib/finance';
+import { useMyAvatar } from '@/lib/groups';
+
+import { useAuth } from '@/auth';
+import { ACCENTS, useTheme, type ThemeMode } from '@/theme';
+import { useIsAdmin } from '@/lib/admin';
+import { CURRENCIES, syncCurrency, useCurrency, useCurrencyStore } from '@/lib/currency';
+import { Avatar, Button, Card, Collapsible, Field, Screen, Segmented, Text } from '@/ui';
+
+const FEATURES_URL = 'https://trackify-web-ten.vercel.app/funciones.html';
+
+export default function Profile() {
+  const { mode, setMode, colors, accentId, setAccent } = useTheme();
+  const cur = useCurrency();
+  const { data: isAdmin } = useIsAdmin();
+  const router = useRouter();
+  useEffect(() => { syncCurrency(cur.code); }, [cur.code]);
+  const setCurrency = useCurrencyStore((s) => s.set);
+  const { displayName, session, signOut } = useAuth();
+  const { avatar, change } = useMyAvatar();
+  const { data: sum } = useSummary();
+  const createCat = useCreateCategory();
+  const [catName, setCatName] = useState('');
+  const addCat = async () => {
+    try {
+      await createCat.mutateAsync(catName);
+      setCatName('');
+    } catch {}
+  };
+  const expenseCats = (sum?.categories ?? []).filter((c) => c.kind === 'expense');
+  return (
+    <Screen>
+      <Text variant="title">Perfil</Text>
+      <Card>
+        <View style={{ alignItems: 'center', gap: 8, paddingVertical: 8 }}>
+          <Pressable onPress={() => change.mutate()} accessibilityLabel="Cambiar foto de perfil">
+            <Avatar uri={avatar} name={displayName} size={88} />
+            <View style={{ position: 'absolute', right: -2, bottom: -2, backgroundColor: colors.accent, borderRadius: 14, padding: 6 }}>
+              <Ionicons name={change.isPending ? 'hourglass-outline' : 'camera'} size={14} color={colors.accentText} />
+            </View>
+          </Pressable>
+          <Text variant="heading">{displayName}</Text>
+          <Text variant="caption" muted>{session?.user.email ?? 'Modo demo'}</Text>
+          {change.error ? <Text variant="caption" color={colors.danger}>{(change.error as Error).message}</Text> : null}
+        </View>
+      </Card>
+      <Card>
+        <Text variant="heading">Apariencia</Text>
+        <Segmented<ThemeMode>
+          value={mode}
+          onChange={setMode}
+          options={[
+            { value: 'light', label: 'Claro' },
+            { value: 'dark', label: 'Oscuro' },
+            { value: 'system', label: 'Sistema' },
+          ]}
+        />
+      </Card>
+      <Card>
+        <Collapsible
+          title="Color de acento"
+          right={<View style={{ width: 22, height: 22, borderRadius: 11, backgroundColor: colors.accent }} />}>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12 }}>
+          {ACCENTS.map((a) => {
+            const c = colors.dark ? a.dark : a.light;
+            const on = a.id === accentId;
+            return (
+              <Pressable key={a.id} accessibilityLabel={a.name} onPress={() => setAccent(a.id)}>
+                <View style={{ width: 44, height: 44, borderRadius: 22, borderWidth: 2, borderColor: on ? colors.text : 'transparent', alignItems: 'center', justifyContent: 'center' }}>
+                  <View style={{ width: 32, height: 32, borderRadius: 16, backgroundColor: c, alignItems: 'center', justifyContent: 'center' }}>
+                    {on ? <Ionicons name="checkmark" size={18} color={colors.dark ? '#10141A' : '#FFFFFF'} /> : null}
+                  </View>
+                </View>
+              </Pressable>
+            );
+          })}
+        </View>
+        </Collapsible>
+      </Card>
+      <Card>
+        <Collapsible title="Moneda" right={<Text variant="caption" muted>{cur.code} · {cur.symbol}</Text>}>
+          <Text variant="caption" muted>Elige la moneda en la que ves tus montos. Solo cambia cómo se muestran; no convierte los valores.</Text>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+            {CURRENCIES.map((c) => {
+              const on = c.code === cur.code;
+              return (
+                <Pressable
+                  key={c.code}
+                  accessibilityLabel={c.name}
+                  onPress={() => setCurrency(c.code)}
+                  style={{ paddingHorizontal: 12, paddingVertical: 8, borderRadius: 14, borderWidth: 1.5, borderColor: on ? colors.accent : 'transparent', backgroundColor: colors.dark ? 'rgba(255,255,255,0.07)' : 'rgba(22,28,36,0.06)' }}>
+                  <Text variant="caption" style={{ fontWeight: on ? '700' : '500' }}>{c.code} · {c.symbol}</Text>
+                  <Text variant="caption" muted style={{ fontSize: 11 }}>{c.name}</Text>
+                </Pressable>
+              );
+            })}
+          </View>
+        </Collapsible>
+      </Card>
+      <Card>
+        <Collapsible title="Categorías de gastos" right={<Text variant="caption" muted>{expenseCats.length}</Text>}>
+          <Text variant="caption" muted>Las categorías que crees no se pueden borrar después.</Text>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+            {expenseCats.map((c) => (
+              <View key={c.id} style={{ paddingHorizontal: 12, paddingVertical: 7, borderRadius: 12, backgroundColor: colors.dark ? 'rgba(255,255,255,0.07)' : 'rgba(22,28,36,0.06)' }}>
+                <Text variant="caption">{c.name}</Text>
+              </View>
+            ))}
+          </View>
+          <Field icon="pricetag-outline" placeholder="Nueva categoría" value={catName} onChangeText={setCatName} />
+          {createCat.error ? <Text variant="caption" color={colors.danger}>{(createCat.error as Error).message}</Text> : null}
+          <Button label="Crear categoría" icon="add" onPress={addCat} loading={createCat.isPending} />
+        </Collapsible>
+      </Card>
+      <Button label="Ver funciones de Trackify" icon="sparkles-outline" variant="glass" onPress={() => Linking.openURL(FEATURES_URL)} />
+      {isAdmin ? <Button label="Panel de administrador" icon="stats-chart-outline" variant="glass" onPress={() => router.push('/admin' as never)} /> : null}
+      <Button label="Cerrar sesión" icon="log-out-outline" variant="danger" onPress={signOut} />
+    </Screen>
+  );
+}

@@ -1,0 +1,16 @@
+node_modules/
+.expo/
+dist/
+.env
+.env.*
+!.env.example
+*.log
+.DS_Store
+
+# builds nativos generados
+app/android/
+app/ios/
+*.apk
+*.aab
+*.ipa
+dist-demo/
