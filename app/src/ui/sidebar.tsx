@@ -1,6 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import { usePathname, useRouter, type Href } from 'expo-router';
-import { Pressable, View } from 'react-native';
+import { Image, Pressable, View } from 'react-native';
 
 import { useAuth } from '@/auth';
 import { useIsAdmin } from '@/lib/admin';
@@ -72,9 +72,7 @@ export function Sidebar() {
         backgroundColor: colors.dark ? 'rgba(255,255,255,0.035)' : 'rgba(255,255,255,0.55)',
       }}>
       <Row style={{ gap: 12, paddingHorizontal: 6, marginBottom: 22 }}>
-        <View style={{ width: 40, height: 40, borderRadius: 13, backgroundColor: colors.accent, alignItems: 'center', justifyContent: 'center' }}>
-          <Ionicons name="wallet" size={22} color={colors.accentText} />
-        </View>
+        <Image source={require('../../assets/images/icon.png')} style={{ width: 44, height: 44, borderRadius: 13 }} />
         <View>
           <Text variant="heading" style={{ fontSize: 20 }}>Trackify</Text>
           <Text variant="caption" muted>Tus gastos, solos o en familia</Text>

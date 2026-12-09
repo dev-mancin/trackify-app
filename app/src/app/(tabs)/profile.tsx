@@ -35,6 +35,15 @@ export default function Profile() {
     } catch {}
   };
   const expenseCats = (sum?.categories ?? []).filter((c) => c.kind === 'expense');
+  const actions = (
+    <View style={{ gap: desktop ? 22 : 16 }}>
+          <View style={desktop ? { flexDirection: 'row', gap: 12 } : { gap: 16 }}>
+            <View style={desktop ? { flex: 1 } : undefined}><Button label={desktop ? 'Ver funciones' : 'Ver funciones de Trackify'} icon="sparkles-outline" variant="glass" onPress={() => Linking.openURL(FEATURES_URL)} /></View>
+            <View style={desktop ? { flex: 1 } : undefined}><Button label="Cerrar sesión" icon="log-out-outline" variant="danger" onPress={signOut} /></View>
+          </View>
+          {isAdmin ? <Button label="Panel de administrador" icon="stats-chart-outline" variant="glass" onPress={() => router.push('/admin' as never)} /> : null}
+    </View>
+  );
   return (
     <Screen>
       <Text variant="title">Perfil</Text>
@@ -86,6 +95,7 @@ export default function Profile() {
         </View>
         </Collapsible>
       </Card>
+          {desktop ? actions : null}
         </>
         <>
       <Card>
@@ -125,12 +135,8 @@ export default function Profile() {
       </Card>
         </>
       </Cols>
+      {desktop ? null : actions}
 
-      <View style={desktop ? { flexDirection: 'row', gap: 16, flexWrap: 'wrap' } : { gap: 16 }}>
-      <Button label="Ver funciones de Trackify" icon="sparkles-outline" variant="glass" onPress={() => Linking.openURL(FEATURES_URL)} />
-      {isAdmin ? <Button label="Panel de administrador" icon="stats-chart-outline" variant="glass" onPress={() => router.push('/admin' as never)} /> : null}
-      <Button label="Cerrar sesión" icon="log-out-outline" variant="danger" onPress={signOut} />
-      </View>
     </Screen>
   );
 }
