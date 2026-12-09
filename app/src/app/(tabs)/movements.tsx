@@ -1,8 +1,10 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useMemo, useState } from 'react';
-import { Platform, Pressable, Share, View } from 'react-native';
+import { Platform, Pressable, Share, StyleSheet, View } from 'react-native';
 
+import { money, useCurrency } from '@/lib/currency';
 import { useSummary } from '@/lib/finance';
+import { locale, useLang } from '@/lib/i18n';
 import { useMovementSheet } from '@/lib/sheet';
 import { useTheme } from '@/theme';
 import { Button, Card, Field, Screen, Segmented, Text } from '@/ui';
@@ -32,6 +34,8 @@ async function exportCsv(csv: string) {
 
 export default function Movements() {
   const { colors } = useTheme();
+  const lang = useLang();
+  useCurrency();
   const { data, isLoading } = useSummary();
   const open = useMovementSheet((s) => s.open);
   const [q, setQ] = useState('');
@@ -48,6 +52,21 @@ export default function Movements() {
       (!hideDeleted || !t.deleted) &&
       (!s || (t.title + ' ' + t.note + ' ' + t.category).toLowerCase().includes(s)));
   }, [data, q, kind, cat, hideDeleted]);
+  const groups = useMemo(() => {
+    const map = new Map<string, { key: string; label: string; income: number; expense: number; items: typeof list }>();
+    for (const t of list) {
+      const key = t.iso ? t.iso.slice(0, 7) : 'demo';
+      let g = map.get(key);
+      if (!g) {
+        g = { key, label: t.iso ? new Date(t.iso + 'T00:00:00').toLocaleDateString(locale(), { month: 'long', year: 'numeric' }) : '', income: 0, expense: 0, items: [] };
+        map.set(key, g);
+      }
+      g.items.push(t);
+      if (!t.deleted && t.type === 'income') g.income += t.rawAmount;
+      if (!t.deleted && t.type === 'expense') g.expense += t.rawAmount;
+    }
+    return [...map.values()];
+  }, [list, lang]);
   const filtered = Boolean(q || kind !== 'all' || cat || hideDeleted);
 
   return (
@@ -77,7 +96,21 @@ export default function Movements() {
         {isLoading ? <Text muted>Cargando…</Text> : null}
         {!isLoading && !data?.recent.length ? <Text variant="caption" muted>Sin movimientos todavía.</Text> : null}
         {!isLoading && data?.recent.length && !list.length ? <Text variant="caption" muted>Ningún movimiento coincide con la búsqueda.</Text> : null}
-        {list.map((t) => <TxRow key={t.id} t={t} onPress={data?.demo ? undefined : () => open(t)} />)}
+        {groups.map((g) => (
+          <View key={g.key} style={{ gap: 14 }}>
+            {g.label ? (
+              <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', flexWrap: 'wrap', gap: 6, paddingTop: 6, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.dark ? 'rgba(255,255,255,0.12)' : 'rgba(0,0,0,0.1)' }}>
+                <Text variant="heading" style={{ textTransform: 'capitalize' }}>{g.label}</Text>
+                <Text variant="caption" muted>
+                  <Text variant="caption" color={colors.income}>+{money(g.income)}</Text>
+                  {'  '}
+                  <Text variant="caption" color={colors.danger}>-{money(g.expense)}</Text>
+                </Text>
+              </View>
+            ) : null}
+            {g.items.map((t) => <TxRow key={t.id} t={t} onPress={data?.demo ? undefined : () => open(t)} />)}
+          </View>
+        ))}
         {data?.recent.length ? <Text variant="caption" muted>{filtered ? `${list.length} de ${data.recent.length} movimientos. ` : ''}Toca un movimiento para editarlo o eliminarlo. Los cambios quedan marcados para todos. El historial se conserva 4 meses.</Text> : null}
       </Card>
       {list.length ? (

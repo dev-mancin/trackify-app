@@ -117,7 +117,7 @@ export default function Reports() {
           <Segmented<'expense' | 'income'> value={metric} onChange={setMetric} options={[{ value: 'expense', label: 'Gastos' }, { value: 'income', label: 'Ingresos' }]} />
           <Segmented<'bars' | 'line'> value={type} onChange={setType} options={[{ value: 'bars', label: 'Barras' }, { value: 'line', label: 'Línea' }]} />
           {series.some((s) => s.value > 0) ? <Chart data={series} type={type} format={money} height={desktop ? 240 : 170} /> : <Text variant="caption" muted>Sin movimientos en este período.</Text>}
-          {period === 'year' ? <Text variant="caption" muted style={{ fontSize: 11 }}>Trackify conserva 4 meses de historial; los meses anteriores a eso no aparecen aquí.</Text> : null}
+          {period === 'year' ? <Text variant="caption" muted style={{ fontSize: 11 }}>Los movimientos se conservan 4 meses; los meses más antiguos se muestran con sus totales guardados a partir de hoy.</Text> : null}
         </Card>
         <Card>
           <Text variant="heading">Gasto por categoría</Text>

@@ -132,10 +132,29 @@ export function useReportRows(scope: string, period: Period, offset: number) {
         .lt('occurred_on', iso(cur.to))
         .limit(5000);
       if (error) throw new Error(error.message);
-      return (data ?? []).map((t: any) => ({
+      const rows: Row[] = (data ?? []).map((t: any) => ({
         type: t.type, amount: Number(t.amount), date: String(t.occurred_on), hour: new Date(t.created_at).getHours(),
         cat: t.categories?.name ?? (t.type === 'income' ? 'Ingresos' : 'Sin categoría'), color: t.categories?.color ?? '#64748B',
       }));
+      // En el reporte anual se suman los totales mensuales guardados de lo que ya se limpió.
+      if (period === 'year') {
+        const old = await supabase
+          .from('monthly_totals')
+          .select('month,type,total,categories(name,color)')
+          .in('account_id', ids)
+          .gte('month', iso(prev.from))
+          .lt('month', iso(cur.to))
+          .limit(5000);
+        if (!old.error) {
+          for (const t of (old.data ?? []) as any[]) {
+            rows.push({
+              type: t.type, amount: Number(t.total), date: String(t.month), hour: 12,
+              cat: t.categories?.name ?? (t.type === 'income' ? 'Ingresos' : 'Sin categoría'), color: t.categories?.color ?? '#64748B',
+            });
+          }
+        }
+      }
+      return rows;
     },
   });
 }

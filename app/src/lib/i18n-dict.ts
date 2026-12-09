@@ -127,7 +127,7 @@ export const DICT: Record<string, [string, string]> = {
   "Quedará marcado como Eliminado y todos lo verán. No se puede deshacer.": ["It will be marked as Deleted and everyone will see it. This can't be undone.", "Ficará marcado como Excluído e todos verão. Não é possível desfazer."],
   "BORRAR": ["DELETE", "EXCLUIR"],
   "Salud": ["Health", "Saúde"], "Otros gastos": ["Other expenses", "Outras despesas"], "Otros ingresos": ["Other income", "Outras receitas"],
-  "Trackify conserva 4 meses de historial; los meses anteriores a eso no aparecen aquí.": ["Trackify keeps 4 months of history; earlier months don't appear here.", "O Trackify guarda 4 meses de histórico; meses anteriores não aparecem aqui."],
+  "Los movimientos se conservan 4 meses; los meses más antiguos se muestran con sus totales guardados a partir de hoy.": ["Transactions are kept for 4 months; older months are shown using their saved totals from today on.", "As movimentações são mantidas por 4 meses; meses mais antigos aparecem com os totais guardados a partir de hoje."],
   "Elige la moneda en la que ves tus montos. Solo cambia cómo se muestran; no convierte los valores.": ["Choose the currency you see your amounts in. It only changes how they're shown; it doesn't convert values.", "Escolha a moeda em que vê seus valores. Só muda como são exibidos; não converte os valores."],
   "% de lo que ingresa). La tasa permite comparar monedas distintas sin convertirlas.": ["% of what comes in). The rate lets you compare different currencies without converting them.", "% do que entra). A taxa permite comparar moedas diferentes sem convertê-las."],
   "Color {}": ["Color {}", "Cor {}"], "Icono {}": ["Icon {}", "Ícone {}"],

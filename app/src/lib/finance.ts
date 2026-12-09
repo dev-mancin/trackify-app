@@ -52,7 +52,7 @@ export function useSummary() {
     enabled: Boolean(session) || demo,
     queryFn: async (): Promise<Summary> => {
       if (!session) {
-        const recent = demoTransactions.map((t) => ({ ...t, categoryColor: '#F07A35', iso: '', note: '', type: (t.amount > 0 ? 'income' : 'expense') as 'income' | 'expense', categoryId: null, rawAmount: Math.abs(t.amount), deleted: false, edited: false }));
+        const recent = demoTransactions.map((t, i) => ({ ...t, categoryColor: '#F07A35', iso: new Date(Date.now() - (i >= 4 ? 35 : 0) * 86400000).toISOString().slice(0, 10), note: '', type: (t.amount > 0 ? 'income' : 'expense') as 'income' | 'expense', categoryId: null, rawAmount: Math.abs(t.amount), deleted: false, edited: false }));
         return { accountId: null, balance: 3846.7, income: 3850, expense: 1262, byCategory: [{ name: 'Comida', color: '#F59E0B', spent: 482 }, { name: 'Salidas', color: '#EF4444', spent: 410 }, { name: 'Transporte', color: '#3B82F6', spent: 210 }, { name: 'Suscripciones', color: '#8B5CF6', spent: 160 }], recent, categories: [], demo: true };
       }
       const { data: acc, error: e0 } = await supabase.rpc('ensure_personal_setup');
