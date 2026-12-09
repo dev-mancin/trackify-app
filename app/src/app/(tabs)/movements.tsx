@@ -8,12 +8,12 @@ import { useTheme } from '@/theme';
 import { Button, Card, Field, Screen, Segmented, Text } from '@/ui';
 import { TxRow } from './index';
 
-type Kind = 'all' | 'expense' | 'income';
+type Kind = 'all' | 'expense' | 'income' | 'transfer';
 
 function toCsv(rows: { iso: string; type: string; category: string; note: string; rawAmount: number; deleted: boolean; edited: boolean }[]) {
   const q = (s: string) => `"${s.replace(/"/g, '""')}"`;
   const head = ['Fecha', 'Tipo', 'Categoría', 'Nota', 'Monto', 'Estado'].join(',');
-  const body = rows.map((r) => [r.iso, r.type === 'income' ? 'Ingreso' : 'Gasto', q(r.category), q(r.note), r.rawAmount.toFixed(2), r.deleted ? 'Eliminado' : r.edited ? 'Editado' : ''].join(','));
+  const body = rows.map((r) => [r.iso, r.type === 'income' ? 'Ingreso' : r.type === 'transfer' ? 'Transferencia' : 'Gasto', q(r.category), q(r.note), r.rawAmount.toFixed(2), r.deleted ? 'Eliminado' : r.edited ? 'Editado' : ''].join(','));
   return '﻿' + [head, ...body].join('\r\n');
 }
 
@@ -55,7 +55,7 @@ export default function Movements() {
       <Text variant="title">Movimientos</Text>
       <Card>
         <Field icon="search-outline" placeholder="Buscar por nota o categoría" value={q} onChangeText={setQ} autoCapitalize="none" />
-        <Segmented<Kind> value={kind} onChange={setKind} options={[{ value: 'all', label: 'Todos' }, { value: 'expense', label: 'Gastos' }, { value: 'income', label: 'Ingresos' }]} />
+        <Segmented<Kind> value={kind} onChange={setKind} options={[{ value: 'all', label: 'Todos' }, { value: 'expense', label: 'Gastos' }, { value: 'income', label: 'Ingresos' }, { value: 'transfer', label: 'Transferencias' }]} />
         {cats.length > 1 ? (
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
             {[null, ...cats].map((c) => {

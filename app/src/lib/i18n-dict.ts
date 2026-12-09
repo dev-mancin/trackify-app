@@ -122,6 +122,7 @@ export const DICT: Record<string, [string, string]> = {
   "Exportar selección a CSV": ["Export selection to CSV", "Exportar seleção para CSV"],
   "Editar movimiento": ["Edit transaction", "Editar movimentação"],
   "Guardar cambios": ["Save changes", "Salvar alterações"],
+  "Transferencia": ["Transfer", "Transferência"], "Transferencias": ["Transfers", "Transferências"], "Editar transferencia": ["Edit transfer", "Editar transferência"],
   "Sí, eliminar": ["Yes, delete", "Sim, excluir"],
   "Quedará marcado como Eliminado y todos lo verán. No se puede deshacer.": ["It will be marked as Deleted and everyone will see it. This can't be undone.", "Ficará marcado como Excluído e todos verão. Não é possível desfazer."],
   "BORRAR": ["DELETE", "EXCLUIR"],

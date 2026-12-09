@@ -18,7 +18,7 @@ export function EditMovementForm({ tx, close }: { tx: Tx; close: () => void }) {
   const [cat, setCat] = useState<string | null>(tx.categoryId);
   const [confirm, setConfirm] = useState(false);
   const [error, setError] = useState('');
-  const cats = (data?.categories ?? []).filter((c) => c.kind === tx.type);
+  const cats = (data?.categories ?? []).filter((c) => c.kind === (tx.type as string));
 
   const save = async () => {
     const n = Number(amount.replace(',', '.'));
@@ -42,10 +42,10 @@ export function EditMovementForm({ tx, close }: { tx: Tx; close: () => void }) {
   return (
     <SolidPanel radius={34}>
       <View style={{ padding: 22, gap: 14 }}>
-        <Text variant="heading">Editar movimiento</Text>
+        <Text variant="heading">{tx.type === 'transfer' ? 'Editar transferencia' : 'Editar movimiento'}</Text>
         <Text variant="caption" muted>{tx.title} · {money(tx.amount)}</Text>
         <Field icon="cash-outline" placeholder="Monto" keyboardType="decimal-pad" value={amount} onChangeText={setAmount} />
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
+        {tx.type !== 'transfer' ? <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
           {cats.map((c) => {
             const on = cat === c.id;
             return (
@@ -55,7 +55,7 @@ export function EditMovementForm({ tx, close }: { tx: Tx; close: () => void }) {
               </Pressable>
             );
           })}
-        </ScrollView>
+        </ScrollView> : null}
         <Field icon="create-outline" placeholder="Nota" value={note} onChangeText={setNote} />
         {error ? <Text variant="caption" color={colors.danger}>{error}</Text> : null}
         <Button label="Guardar cambios" onPress={save} loading={edit.isPending} />

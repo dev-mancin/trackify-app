@@ -17,7 +17,7 @@ export type Tx = {
   date: string;
   iso: string;
   note: string;
-  type: 'expense' | 'income';
+  type: 'expense' | 'income' | 'transfer';
   categoryId: string | null;
   rawAmount: number;
   deleted: boolean;
@@ -64,14 +64,15 @@ export function useSummary() {
         supabase.from('categories').select('id,name,icon,color,kind').eq('owner_id', session.user.id).order('name'),
         supabase
           .from('transactions')
-          .select('id,type,amount,occurred_on,note,category_id,deleted_at,edited_at,categories(name,icon,color)')
+          .select('id,type,amount,occurred_on,note,category_id,account_id,to_account_id,deleted_at,edited_at,categories(name,icon,color)')
           .in('account_id', ids)
-          .neq('type', 'transfer')
           .order('occurred_on', { ascending: false })
           .order('created_at', { ascending: false })
           .limit(100),
         supabase.from('account_balances').select('balance').in('account_id', ids),
       ]);
+      const { data: accNames } = await supabase.from('accounts').select('id,name').in('id', ids);
+      const accName = (id: string) => (accNames ?? []).find((a: any) => a.id === id)?.name ?? 'Cuenta';
       if (e1 || e2 || e3) throw new Error((e1 ?? e2 ?? e3)!.message);
 
       const month = new Date().toISOString().slice(0, 7);
@@ -80,9 +81,10 @@ export function useSummary() {
       const per = new Map<string, { name: string; color: string; spent: number }>();
       const recent: Tx[] = (txs ?? []).map((t: any) => {
         const amt = Number(t.amount);
-        const signed = t.type === 'income' ? amt : -amt;
+        const isTransfer = t.type === 'transfer';
+        const signed = isTransfer ? amt : t.type === 'income' ? amt : -amt;
         const cat = t.categories;
-        if (!t.deleted_at && String(t.occurred_on).startsWith(month)) {
+        if (!t.deleted_at && !isTransfer && String(t.occurred_on).startsWith(month)) {
           if (t.type === 'income') income += amt;
           else if (t.type === 'expense') {
             expense += amt;
@@ -94,11 +96,11 @@ export function useSummary() {
         }
         return {
           id: t.id,
-          title: t.note || cat?.name || (t.type === 'income' ? 'Ingreso' : 'Gasto'),
-          category: cat?.name ?? 'Sin categoría',
+          title: isTransfer ? `${accName(t.account_id)} → ${accName(t.to_account_id)}` : t.note || cat?.name || (t.type === 'income' ? 'Ingreso' : 'Gasto'),
+          category: isTransfer ? 'Transferencia' : cat?.name ?? 'Sin categoría',
           categoryColor: cat?.color ?? '#64748B',
           amount: signed,
-          icon: cat?.icon ?? (t.type === 'income' ? 'cash' : 'pricetag'),
+          icon: isTransfer ? 'swap-horizontal' : cat?.icon ?? (t.type === 'income' ? 'cash' : 'pricetag'),
           date: dayLabel(t.occurred_on),
           iso: t.occurred_on,
           note: t.note ?? '',
@@ -197,6 +199,6 @@ export function useDeleteTransaction() {
       const { error } = await supabase.from('transactions').update({ deleted_at: new Date().toISOString() }).eq('id', id);
       if (error) throw new Error(error.message);
     },
-    onSuccess: () => qc.invalidateQueries({ queryKey: ['summary'] }),
+    onSuccess: () => { for (const k of ['summary', 'accounts', 'transfers', 'report-rows', 'budgets']) qc.invalidateQueries({ queryKey: [k] }); },
   });
 }
