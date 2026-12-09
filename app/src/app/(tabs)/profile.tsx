@@ -10,7 +10,8 @@ import { useAuth } from '@/auth';
 import { ACCENTS, useTheme, type ThemeMode } from '@/theme';
 import { useIsAdmin } from '@/lib/admin';
 import { CURRENCIES, syncCurrency, useCurrency, useCurrencyStore } from '@/lib/currency';
-import { Avatar, Button, Card, Collapsible, Field, Screen, Segmented, Text } from '@/ui';
+import { useDesktop } from '@/lib/desktop';
+import { Avatar, Button, Card, Cols, Collapsible, Field, Screen, Segmented, Text } from '@/ui';
 
 const FEATURES_URL = 'https://trackify-web-ten.vercel.app/funciones.html';
 
@@ -19,6 +20,7 @@ export default function Profile() {
   const cur = useCurrency();
   const { data: isAdmin } = useIsAdmin();
   const router = useRouter();
+  const desktop = useDesktop();
   useEffect(() => { syncCurrency(cur.code); }, [cur.code]);
   const setCurrency = useCurrencyStore((s) => s.set);
   const { displayName, session, signOut } = useAuth();
@@ -36,6 +38,8 @@ export default function Profile() {
   return (
     <Screen>
       <Text variant="title">Perfil</Text>
+      <Cols ratios={[1, 1.15]}>
+        <>
       <Card>
         <View style={{ alignItems: 'center', gap: 8, paddingVertical: 8 }}>
           <Pressable onPress={() => change.mutate()} accessibilityLabel="Cambiar foto de perfil">
@@ -82,6 +86,8 @@ export default function Profile() {
         </View>
         </Collapsible>
       </Card>
+        </>
+        <>
       <Card>
         <Collapsible title="Moneda" right={<Text variant="caption" muted>{cur.code} · {cur.symbol}</Text>}>
           <Text variant="caption" muted>Elige la moneda en la que ves tus montos. Solo cambia cómo se muestran; no convierte los valores.</Text>
@@ -117,9 +123,14 @@ export default function Profile() {
           <Button label="Crear categoría" icon="add" onPress={addCat} loading={createCat.isPending} />
         </Collapsible>
       </Card>
+        </>
+      </Cols>
+
+      <View style={desktop ? { flexDirection: 'row', gap: 16, flexWrap: 'wrap' } : { gap: 16 }}>
       <Button label="Ver funciones de Trackify" icon="sparkles-outline" variant="glass" onPress={() => Linking.openURL(FEATURES_URL)} />
       {isAdmin ? <Button label="Panel de administrador" icon="stats-chart-outline" variant="glass" onPress={() => router.push('/admin' as never)} /> : null}
       <Button label="Cerrar sesión" icon="log-out-outline" variant="danger" onPress={signOut} />
+      </View>
     </Screen>
   );
 }

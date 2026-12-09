@@ -12,6 +12,8 @@ import { AuthProvider, useAuth } from '@/auth';
 import { ThemeProvider, useTheme } from '@/theme';
 import { useNotificationSetup } from '@/lib/notifications';
 import { Backdrop, BlurTargetCtx } from '@/ui';
+import { Sidebar } from '@/ui/sidebar';
+import { DESKTOP_MIN } from '@/lib/desktop';
 
 const queryClient = new QueryClient();
 
@@ -25,6 +27,7 @@ function Routes() {
   const bg = useRef<ComponentRef<typeof View>>(null);
   const { width } = useWindowDimensions();
   const wide = Platform.OS === 'web' && width > 720;
+  const desktop = Platform.OS === 'web' && width >= DESKTOP_MIN && signedIn;
   const [fontsOk] = useFonts({ InstrumentSans_400Regular, InstrumentSans_500Medium, InstrumentSans_600SemiBold, InstrumentSans_700Bold });
   if (!ready || !fontsOk) return null;
   return (
@@ -38,7 +41,9 @@ function Routes() {
       </View>
       <NavThemeProvider value={navTheme}>
       {/* En pantallas grandes (PC) el contenido se centra en una columna legible */}
-      <View style={wide ? { flex: 1, width: '100%', maxWidth: 680, alignSelf: 'center', borderLeftWidth: StyleSheet.hairlineWidth, borderRightWidth: StyleSheet.hairlineWidth, borderColor: colors.dark ? 'rgba(255,255,255,0.10)' : 'rgba(0,0,0,0.08)' } : { flex: 1 }}>
+      <View style={desktop ? { flex: 1, flexDirection: 'row' } : wide ? { flex: 1, width: '100%', maxWidth: 680, alignSelf: 'center', borderLeftWidth: StyleSheet.hairlineWidth, borderRightWidth: StyleSheet.hairlineWidth, borderColor: colors.dark ? 'rgba(255,255,255,0.10)' : 'rgba(0,0,0,0.08)' } : { flex: 1 }}>
+      {desktop ? <Sidebar /> : null}
+      <View style={{ flex: 1 }}>
       <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: 'transparent' } }}>
         <Stack.Protected guard={!signedIn}>
           <Stack.Screen name="(auth)" />
@@ -51,6 +56,7 @@ function Routes() {
           <Stack.Screen name="group/[id]" options={{ animation: 'slide_from_right' }} />
         </Stack.Protected>
       </Stack>
+      </View>
       </View>
       </NavThemeProvider>
     </BlurTargetCtx.Provider>

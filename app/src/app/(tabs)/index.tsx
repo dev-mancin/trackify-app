@@ -8,7 +8,8 @@ import { useAuth } from '@/auth';
 import { money, useCurrency, useProfileCurrency } from '@/lib/currency';
 import { useSummary, type Tx } from '@/lib/finance';
 import { useTheme } from '@/theme';
-import { Card, Glass, Row, Screen, Text } from '@/ui';
+import { useDesktop } from '@/lib/desktop';
+import { Card, Cols, Glass, Row, Screen, Text } from '@/ui';
 
 function Tag({ label, color }: { label: string; color: string }) {
   return (
@@ -51,14 +52,30 @@ export default function Home() {
   const { data: notifs } = useNotifications();
   const unread = notifs?.filter((n) => !n.read).length ?? 0;
   const sum = data;
+  const desktop = useDesktop();
+  const hour = new Date().getHours();
+  const greet = hour < 12 ? 'Buenos días' : hour < 19 ? 'Buenas tardes' : 'Buenas noches';
+  const stat = (label: string, value: number, icon: 'arrow-down-circle' | 'arrow-up-circle', c: string) => (
+    <Card>
+      <Row style={{ gap: 14 }}>
+        <View style={{ width: 48, height: 48, borderRadius: 16, backgroundColor: c + '26', alignItems: 'center', justifyContent: 'center' }}>
+          <Ionicons name={icon} size={26} color={c} />
+        </View>
+        <View>
+          <Text variant="caption" muted>{label}</Text>
+          <Text variant="heading">{money(value)}</Text>
+        </View>
+      </Row>
+    </Card>
+  );
   return (
     <Screen>
       <Row style={{ justifyContent: 'space-between' }}>
         <View>
-          <Text variant="caption" muted>Hola,</Text>
+          <Text variant="caption" muted>{desktop ? greet + ',' : 'Hola,'}</Text>
           <Text variant="title" color={colors.accent}>{displayName}</Text>
         </View>
-        {!demo ? (
+        {!demo && !desktop ? (
           <Pressable onPress={() => router.push('/notifications' as never)} accessibilityLabel="Notificaciones" hitSlop={10}>
             <Ionicons name="notifications-outline" size={26} color={colors.text} />
             {unread ? (
@@ -70,6 +87,21 @@ export default function Home() {
         ) : null}
       </Row>
 
+      {desktop ? (
+        <Cols ratios={[1.6, 1]}>
+          <Glass strong radius={32}>
+            <View style={{ padding: 30, gap: 6 }}>
+              <Text variant="caption" muted>SALDO TOTAL</Text>
+              <Text variant="big" style={{ fontSize: 52, lineHeight: 60 }}>{money(sum?.balance ?? 0)}</Text>
+              <Text variant="caption" muted>Ingresos menos gastos de todas tus cuentas</Text>
+            </View>
+          </Glass>
+          <View style={{ gap: 22 }}>
+            {stat('Ingresos', sum?.income ?? 0, 'arrow-down-circle', colors.accent)}
+            {stat('Gastos', sum?.expense ?? 0, 'arrow-up-circle', colors.accentDim)}
+          </View>
+        </Cols>
+      ) : (
       <Glass strong radius={32}>
         <View style={{ padding: 22, gap: 6 }}>
           <Text variant="caption" muted>SALDO TOTAL</Text>
@@ -93,7 +125,9 @@ export default function Home() {
           </Row>
         </View>
       </Glass>
+      )}
 
+      <Cols ratios={[1, 1]}>
       <Card>
         <Text variant="heading">Gastos del mes por categoría</Text>
         {!sum?.byCategory.length ? <Text variant="caption" muted>Aún no hay gastos este mes. Usa el botón + para agregar uno.</Text> : null}
@@ -119,8 +153,9 @@ export default function Home() {
       <Card>
         <Text variant="heading">Últimos movimientos</Text>
         {!sum?.recent.length ? <Text variant="caption" muted>Sin movimientos todavía.</Text> : null}
-        {sum?.recent.slice(0, 5).map((t) => <TxRow key={t.id} t={t} />)}
+        {sum?.recent.slice(0, desktop ? 8 : 5).map((t) => <TxRow key={t.id} t={t} />)}
       </Card>
+      </Cols>
 
       {demo ? <Text variant="caption" muted style={{ textAlign: 'center' }}>Modo demo · datos de ejemplo</Text> : null}
     </Screen>

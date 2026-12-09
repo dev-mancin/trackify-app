@@ -4,12 +4,14 @@ import { ActivityIndicator, Pressable, View } from 'react-native';
 
 import { ROLE_LABEL, useMyGroups } from '@/lib/groups';
 import { useTheme } from '@/theme';
+import { useDesktop } from '@/lib/desktop';
 import { Avatar, Button, Card, Row, Screen, Text } from '@/ui';
 
 export default function Groups() {
   const { colors } = useTheme();
   const router = useRouter();
   const { data: groups, isLoading, error, refetch } = useMyGroups();
+  const desktop = useDesktop();
 
   return (
     <Screen>
@@ -37,8 +39,9 @@ export default function Groups() {
         </Card>
       ) : null}
 
+      <View style={desktop ? { flexDirection: 'row', flexWrap: 'wrap', gap: 22 } : { gap: 16 }}>
       {groups?.map((g) => (
-        <Pressable key={g.id} onPress={() => router.push({ pathname: '/group/[id]', params: { id: g.id } } as never)}>
+        <Pressable key={g.id} style={desktop ? { width: '31.8%', minWidth: 280, flexGrow: 1 } : undefined} onPress={() => router.push({ pathname: '/group/[id]', params: { id: g.id } } as never)}>
           <Card>
             <Row style={{ gap: 14 }}>
               <Avatar uri={g.photo_url} name={g.name} size={48} square />
@@ -53,9 +56,12 @@ export default function Groups() {
           </Card>
         </Pressable>
       ))}
+      </View>
 
-      <Button label="Crear grupo" icon="add-circle-outline" onPress={() => router.push({ pathname: '/group-form', params: { mode: 'create' } } as never)} />
-      <Button label="Unirme con código" icon="key-outline" variant="glass" onPress={() => router.push({ pathname: '/group-form', params: { mode: 'join' } } as never)} />
+      <View style={desktop ? { flexDirection: 'row', gap: 16, maxWidth: 560 } : { gap: 16 }}>
+      <View style={desktop ? { flex: 1 } : undefined}><Button label="Crear grupo" icon="add-circle-outline" onPress={() => router.push({ pathname: '/group-form', params: { mode: 'create' } } as never)} /></View>
+      <View style={desktop ? { flex: 1 } : undefined}><Button label="Unirme con código" icon="key-outline" variant="glass" onPress={() => router.push({ pathname: '/group-form', params: { mode: 'join' } } as never)} /></View>
+      </View>
     </Screen>
   );
 }

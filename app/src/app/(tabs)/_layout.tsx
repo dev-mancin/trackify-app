@@ -7,6 +7,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withSpring, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { useDesktop } from '@/lib/desktop';
 import { useTheme } from '@/theme';
 import { BlurTargetCtx, Sheet } from '@/ui';
 import { LiquidPanel } from '@/ui/liquid';
@@ -97,7 +98,10 @@ function GlassTabBar({ target, onNew }: { target: React.RefObject<ComponentRef<t
 
 export default function TabsLayout() {
   const target = useRef<ComponentRef<typeof View>>(null);
-  const [showNew, setShowNew] = useState(false);
+  const desktop = useDesktop();
+  const showNew = useMovementSheet((s) => s.newOpen);
+  const openNew = useMovementSheet((s) => s.openNew);
+  const closeNew = useMovementSheet((s) => s.closeNew);
   const editing = useMovementSheet((s) => s.tx);
   const closeEditing = useMovementSheet((s) => s.close);
   return (
@@ -111,7 +115,7 @@ export default function TabsLayout() {
           <Tabs.Screen name="profile" />
         </Tabs>
       </BlurTargetView>
-      <GlassTabBar target={target} onNew={() => setShowNew(true)} />
+      {desktop ? null : <GlassTabBar target={target} onNew={openNew} />}
       {/* El panel se abre encima de cualquier pestaña */}
       {editing ? (
         <BlurTargetCtx.Provider value={target}>
@@ -120,7 +124,7 @@ export default function TabsLayout() {
       ) : null}
       {showNew ? (
         <BlurTargetCtx.Provider value={target}>
-          <Sheet onClose={() => setShowNew(false)}>{(close) => <NewMovementForm close={close} />}</Sheet>
+          <Sheet onClose={closeNew}>{(close) => <NewMovementForm close={close} />}</Sheet>
         </BlurTargetCtx.Provider>
       ) : null}
     </View>

@@ -22,6 +22,7 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { useDesktop } from '@/lib/desktop';
 import { useTheme } from '@/theme';
 
 /** true en iPhone con iOS 26+: usa el Liquid Glass nativo de Apple. */
@@ -109,18 +110,22 @@ function SoftBlob({ size, color, opacity, style }: { size: number; color: string
   );
 }
 
-/** Pantalla con fondo y scroll; deja espacio para la barra flotante. */
+/** Pantalla con fondo y scroll; deja espacio para la barra flotante (en PC no hay barra flotante). */
 export function Screen({ children, tabs = true }: { children: ReactNode; tabs?: boolean }) {
   const insets = useSafeAreaInsets();
+  const desktop = useDesktop();
   // El fondo (<Backdrop />) vive en la raíz de la app y no se mueve al navegar.
   return (
     <View style={styles.flex}>
       <ScrollView
         contentContainerStyle={{
-          paddingTop: insets.top + 16,
-          paddingBottom: (tabs ? 130 : 40) + insets.bottom,
-          paddingHorizontal: 20,
-          gap: 16,
+          paddingTop: insets.top + (desktop ? 40 : 16),
+          paddingBottom: desktop ? 56 : (tabs ? 130 : 40) + insets.bottom,
+          paddingHorizontal: desktop ? 48 : 20,
+          gap: desktop ? 22 : 16,
+          width: '100%',
+          maxWidth: desktop ? 1180 : undefined,
+          alignSelf: 'center',
         }}
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled">
@@ -130,6 +135,22 @@ export function Screen({ children, tabs = true }: { children: ReactNode; tabs?: 
           </Animated.View>
         ))}
       </ScrollView>
+    </View>
+  );
+}
+
+/**
+ * Columnas en PC (cada hijo es una columna, con `ratios` de ancho); apilado en el celular.
+ * Cada hijo se envuelve en un contenedor con separación, así que puede llevar varias tarjetas.
+ */
+export function Cols({ children, ratios, gap = 22 }: { children: ReactNode; ratios?: number[]; gap?: number }) {
+  const desktop = useDesktop();
+  const items = Children.toArray(children);
+  return (
+    <View style={desktop ? { flexDirection: 'row', gap, alignItems: 'flex-start' } : { gap: 16 }}>
+      {items.map((c, i) => (
+        <View key={i} style={desktop ? { flex: ratios?.[i] ?? 1, minWidth: 0, gap } : { gap: 16 }}>{c}</View>
+      ))}
     </View>
   );
 }
@@ -360,6 +381,7 @@ export function Sheet({
   useEffect(() => {
     p.value = withSpring(1, { damping: 13, stiffness: 160, mass: 0.8 });
   }, [p]);
+  const desktop = useDesktop();
   const close = () => {
     if (closing.current) return;
     closing.current = true;
@@ -376,8 +398,8 @@ export function Sheet({
       <Animated.View style={[StyleSheet.absoluteFill, { backgroundColor: 'rgba(6,10,22,0.3)' }, dim]}>
         <Pressable style={StyleSheet.absoluteFill} onPress={close} />
       </Animated.View>
-      <View style={{ flex: 1, justifyContent: 'flex-end' }} pointerEvents="box-none">
-        <Animated.View style={[{ margin: 14, marginBottom: 28 }, body]}>{children(close)}</Animated.View>
+      <View style={{ flex: 1, justifyContent: desktop ? 'center' : 'flex-end' }} pointerEvents="box-none">
+        <Animated.View style={[desktop ? { margin: 14, width: '100%', maxWidth: 520, alignSelf: 'center' } : { margin: 14, marginBottom: 28 }, body]}>{children(close)}</Animated.View>
       </View>
     </KeyboardAvoidingView>
   );
