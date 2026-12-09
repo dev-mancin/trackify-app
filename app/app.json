@@ -2,7 +2,7 @@
   "expo": {
     "name": "Trackify",
     "slug": "trackify",
-    "version": "1.0.0",
+    "version": "1.1.1",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "trackify",
@@ -16,7 +16,7 @@
       },
       "predictiveBackGestureEnabled": false,
       "package": "com.trackify.app",
-      "versionCode": 1
+      "versionCode": 3
     },
     "web": {
       "output": "single",
