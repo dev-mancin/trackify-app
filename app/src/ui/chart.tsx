@@ -4,6 +4,7 @@ import Svg, { Circle, Defs, LinearGradient, Path, Rect, Stop } from 'react-nativ
 
 import { useTheme } from '@/theme';
 import { Text } from '@/ui';
+import { locale } from '@/lib/i18n';
 
 export type Point = { label: string; value: number };
 
@@ -20,7 +21,7 @@ export function Chart({ data, type, height = 170, format }: { data: Point[]; typ
   const y = (v: number) => padTop + innerH - (v / max) * innerH;
   const grid = colors.dark ? 'rgba(255,255,255,0.08)' : 'rgba(22,28,36,0.08)';
   const peak = data.reduce((m, d, i) => (d.value > data[m].value ? i : m), 0);
-  const fmt = format ?? ((v: number) => Math.round(v).toLocaleString('es-PE'));
+  const fmt = format ?? ((v: number) => Math.round(v).toLocaleString(locale()));
 
   let line = '';
   let area = '';

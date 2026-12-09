@@ -1,3 +1,4 @@
+import { tr } from '@/lib/i18n';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { useMemo, useState } from 'react';
@@ -112,7 +113,7 @@ export default function Reports() {
 
       <Cols ratios={[1.5, 1]}>
         <Card>
-          <Text variant="heading">{metric === 'expense' ? 'Gastos' : 'Ingresos'} · {PERIODS.find((p) => p.value === period)?.label.toLowerCase()}</Text>
+          <Text variant="heading">{metric === 'expense' ? 'Gastos' : 'Ingresos'} · {PERIODS.find((p) => p.value === period)?.label ? tr(PERIODS.find((p) => p.value === period)!.label).toLowerCase() : ''}</Text>
           <Segmented<'expense' | 'income'> value={metric} onChange={setMetric} options={[{ value: 'expense', label: 'Gastos' }, { value: 'income', label: 'Ingresos' }]} />
           <Segmented<'bars' | 'line'> value={type} onChange={setType} options={[{ value: 'bars', label: 'Barras' }, { value: 'line', label: 'Línea' }]} />
           {series.some((s) => s.value > 0) ? <Chart data={series} type={type} format={money} height={desktop ? 240 : 170} /> : <Text variant="caption" muted>Sin movimientos en este período.</Text>}

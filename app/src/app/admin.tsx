@@ -9,8 +9,9 @@ import { CURRENCIES } from '@/lib/currency';
 import { useTheme } from '@/theme';
 import { Avatar, Button, Card, Collapsible, Field, Row, Screen, Segmented, Text } from '@/ui';
 import { Chart } from '@/ui/chart';
+import { locale } from '@/lib/i18n';
 
-const nf = (n: number) => Math.round(n).toLocaleString('es-PE');
+const nf = (n: number) => Math.round(n).toLocaleString(locale());
 const KEY = 'trackify.admin.layout';
 
 type Metric = 'signups' | 'movements' | 'rate';
@@ -176,7 +177,7 @@ export default function Admin() {
                 <Text variant="caption" muted numberOfLines={1}>{u.email}</Text>
               </View>
               <View style={{ alignItems: 'flex-end' }}>
-                <Text variant="caption" style={{ fontSize: 12 }}>{new Date(u.created_at).toLocaleDateString('es-PE', { day: 'numeric', month: 'short', year: 'numeric' })}</Text>
+                <Text variant="caption" style={{ fontSize: 12 }}>{new Date(u.created_at).toLocaleDateString(locale(), { day: 'numeric', month: 'short', year: 'numeric' })}</Text>
                 <Text variant="caption" muted style={{ fontSize: 11 }}>{u.confirmed ? 'Confirmado' : 'Sin confirmar'}</Text>
               </View>
             </Row>
@@ -237,7 +238,7 @@ export default function Admin() {
             <View key={b.id} style={{ gap: 4 }}>
               <Text style={{ fontWeight: '700' }}>{b.title}</Text>
               <Text variant="caption" muted>{b.body}</Text>
-              <Text variant="caption" muted style={{ fontSize: 11 }}>{new Date(b.created_at).toLocaleString('es-PE')} · {b.audience === 'all' ? 'Todos' : b.audience === 'families' ? 'Familias' : 'Sin grupo'} · {b.recipients} destinatarios</Text>
+              <Text variant="caption" muted style={{ fontSize: 11 }}>{new Date(b.created_at).toLocaleString(locale())} · {b.audience === 'all' ? 'Todos' : b.audience === 'families' ? 'Familias' : 'Sin grupo'} · {b.recipients} destinatarios</Text>
             </View>
           ))}
         </View>

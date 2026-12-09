@@ -1,3 +1,4 @@
+import { tr, trChildren, useLang } from '@/lib/i18n';
 import { Ionicons } from '@expo/vector-icons';
 import { BlurTargetView, BlurView } from 'expo-blur';
 import { GlassView, isLiquidGlassAvailable } from 'expo-glass-effect';
@@ -414,8 +415,9 @@ type TextProps = ComponentProps<typeof RNText> & {
   muted?: boolean;
   color?: string;
 };
-export function Text({ variant = 'body', muted, color, style, ...rest }: TextProps) {
+export function Text({ variant = 'body', muted, color, style, children, ...rest }: TextProps) {
   const { colors } = useTheme();
+  const lang = useLang(); // se vuelve a dibujar al cambiar de idioma (y entra como dependencia)
   const base: TextStyle = {
     color: color ?? (muted ? colors.textMuted : colors.text),
     ...variants[variant],
@@ -423,7 +425,7 @@ export function Text({ variant = 'body', muted, color, style, ...rest }: TextPro
   const flat = StyleSheet.flatten([base, style]) as TextStyle;
   const w = Number(flat.fontWeight ?? 400);
   const fontFamily = w >= 700 ? 'InstrumentSans_700Bold' : w >= 600 ? 'InstrumentSans_600SemiBold' : w >= 500 ? 'InstrumentSans_500Medium' : 'InstrumentSans_400Regular';
-  return <RNText {...rest} style={[base, style, { fontFamily, fontWeight: undefined }]} />;
+  return <RNText {...rest} style={[base, style, { fontFamily, fontWeight: undefined }]}>{trChildren(children, lang)}</RNText>;
 }
 
 const variants: Record<NonNullable<TextProps['variant']>, TextStyle> = {
@@ -476,7 +478,8 @@ export function Button({
 
 export function Field(props: TextInputProps & { icon?: keyof typeof Ionicons.glyphMap }) {
   const { colors } = useTheme();
-  const { icon, style, secureTextEntry, ...rest } = props;
+  const { icon, style, secureTextEntry, placeholder, accessibilityLabel, ...rest } = props;
+  const lang = useLang();
   const [shown, setShown] = useState(false);
   return (
     <Glass radius={18}>
@@ -485,6 +488,8 @@ export function Field(props: TextInputProps & { icon?: keyof typeof Ionicons.gly
         <TextInput
           placeholderTextColor={colors.textMuted}
           {...rest}
+          placeholder={placeholder ? tr(placeholder, lang) : placeholder}
+          accessibilityLabel={accessibilityLabel ? tr(accessibilityLabel, lang) : accessibilityLabel}
           secureTextEntry={secureTextEntry && !shown}
           style={[{ flex: 1, color: colors.text, fontSize: 16, paddingVertical: 14 }, style]}
         />
@@ -493,7 +498,7 @@ export function Field(props: TextInputProps & { icon?: keyof typeof Ionicons.gly
             onPress={() => setShown((v) => !v)}
             hitSlop={12}
             accessibilityRole="button"
-            accessibilityLabel={shown ? 'Ocultar contraseña' : 'Mostrar contraseña'}>
+            accessibilityLabel={tr(shown ? 'Ocultar contraseña' : 'Mostrar contraseña', lang)}>
             <Ionicons name={shown ? 'eye-off-outline' : 'eye-outline'} size={20} color={colors.textMuted} />
           </Pressable>
         ) : null}

@@ -1,3 +1,5 @@
+import { useQueryClient } from '@tanstack/react-query';
+import { LANGS, tr, useLang, useLangStore, type Lang } from '@/lib/i18n';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
@@ -25,6 +27,10 @@ export default function Profile() {
   useEffect(() => { syncCurrency(cur.code); }, [cur.code]);
   const setCurrency = useCurrencyStore((s) => s.set);
   const { displayName, session, signOut, deleteAccount } = useAuth();
+  const lang = useLang();
+  const setLang = useLangStore((s) => s.set);
+  const qc = useQueryClient();
+  const changeLang = (l: Lang) => { setLang(l); qc.invalidateQueries(); };
   const [delOpen, setDelOpen] = useState(false);
   const [delText, setDelText] = useState('');
   const [delErr, setDelErr] = useState<string | null>(null);
@@ -51,7 +57,7 @@ export default function Profile() {
                   <Text variant="caption" muted>Se eliminan tu perfil, tus cuentas, movimientos, presupuestos y planes. En los grupos donde hay más personas, otra pasa a administrarlos. No se puede deshacer. Escribe BORRAR para confirmar.</Text>
                   <Field icon="warning-outline" placeholder="BORRAR" autoCapitalize="characters" value={delText} onChangeText={setDelText} />
                   {delErr ? <Text variant="caption" color={colors.danger}>{delErr}</Text> : null}
-                  <Button label="Borrar definitivamente" icon="trash-outline" variant="danger" loading={delBusy} onPress={() => (delText.trim().toUpperCase() === 'BORRAR' ? doDelete() : setDelErr('Escribe BORRAR para confirmar.'))} />
+                  <Button label="Borrar definitivamente" icon="trash-outline" variant="danger" loading={delBusy} onPress={() => ([tr('BORRAR'), 'BORRAR'].includes(delText.trim().toUpperCase()) ? doDelete() : setDelErr('Escribe BORRAR para confirmar.'))} />
                   <Button label="Cancelar" variant="glass" onPress={() => { setDelOpen(false); setDelText(''); setDelErr(null); }} />
                 </Card>
               ) : (
@@ -116,6 +122,11 @@ export default function Profile() {
           {desktop ? actions : null}
         </>
         <>
+      <Card>
+        <Collapsible title="Idioma" right={<Text variant="caption" muted>{LANGS.find((l) => l.value === lang)?.label}</Text>}>
+          <Segmented<Lang> value={lang} onChange={changeLang} options={LANGS.map((l) => ({ value: l.value, label: l.label }))} />
+        </Collapsible>
+      </Card>
       <Card>
         <Collapsible title="Moneda" right={<Text variant="caption" muted>{cur.code} · {cur.symbol}</Text>}>
           <Text variant="caption" muted>Elige la moneda en la que ves tus montos. Solo cambia cómo se muestran; no convierte los valores.</Text>

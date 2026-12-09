@@ -7,8 +7,9 @@ import { money, useCurrency } from '@/lib/currency';
 import { useTheme } from '@/theme';
 import { Button, Card, Cols, Field, Row, Screen, Text } from '@/ui';
 import { PageHead } from '@/ui/page';
+import { locale } from '@/lib/i18n';
 
-const fmtDate = (iso: string) => new Date(iso + 'T00:00:00').toLocaleDateString('es-PE', { day: 'numeric', month: 'short' });
+const fmtDate = (iso: string) => new Date(iso + 'T00:00:00').toLocaleDateString(locale(), { day: 'numeric', month: 'short' });
 
 function Chip({ label, on, onPress }: { label: string; on: boolean; onPress: () => void }) {
   const { colors } = useTheme();

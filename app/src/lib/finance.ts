@@ -4,6 +4,7 @@ import { useAuth } from '@/auth';
 import { personalAccountIds } from '@/lib/accounts';
 import { demoTransactions } from '@/lib/demo';
 import { supabase } from '@/lib/supabase';
+import { locale } from '@/lib/i18n';
 
 export type Category = { id: string; name: string; icon: string; color: string; kind: 'expense' | 'income' };
 export type Tx = {
@@ -41,7 +42,7 @@ function dayLabel(iso: string) {
   const diff = Math.round((today.getTime() - d.getTime()) / 86400000);
   if (diff === 0) return 'Hoy';
   if (diff === 1) return 'Ayer';
-  return d.toLocaleDateString('es-PE', { day: 'numeric', month: 'short' });
+  return d.toLocaleDateString(locale(), { day: 'numeric', month: 'short' });
 }
 
 export function useSummary() {

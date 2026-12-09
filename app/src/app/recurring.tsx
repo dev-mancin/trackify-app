@@ -10,8 +10,9 @@ import { FREQ_LABEL, useCreateRule, useDeleteRule, useRules, useToggleRule, type
 import { useTheme } from '@/theme';
 import { Button, Card, Field, Row, Screen, Segmented, Text } from '@/ui';
 import { PageHead } from '@/ui/page';
+import { locale } from '@/lib/i18n';
 
-const fmt = (iso: string) => new Date(iso + 'T00:00:00').toLocaleDateString('es-PE', { day: 'numeric', month: 'short', year: 'numeric' });
+const fmt = (iso: string) => new Date(iso + 'T00:00:00').toLocaleDateString(locale(), { day: 'numeric', month: 'short', year: 'numeric' });
 const validDate = (s: string) => /^\d{4}-\d{2}-\d{2}$/.test(s) && !isNaN(new Date(s + 'T00:00:00').getTime());
 const today = () => new Date().toISOString().slice(0, 10);
 

@@ -9,8 +9,9 @@ import { useMyGroups } from '@/lib/groups';
 import { planStats, useContribute, useContributions, useCreatePlan, useDeletePlan, useSavingsPlans, type Plan } from '@/lib/savings';
 import { useTheme } from '@/theme';
 import { Button, Card, Collapsible, Field, Row, Screen, Text } from '@/ui';
+import { locale } from '@/lib/i18n';
 
-const fmtDate = (iso: string) => new Date(iso + 'T00:00:00').toLocaleDateString('es-PE', { day: 'numeric', month: 'short', year: 'numeric' });
+const fmtDate = (iso: string) => new Date(iso + 'T00:00:00').toLocaleDateString(locale(), { day: 'numeric', month: 'short', year: 'numeric' });
 const validDate = (s: string) => /^\d{4}-\d{2}-\d{2}$/.test(s) && !isNaN(new Date(s + 'T00:00:00').getTime());
 
 function PlanCard({ p, scopeName, canDelete }: { p: Plan; scopeName: string; canDelete: boolean }) {

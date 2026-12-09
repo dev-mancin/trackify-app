@@ -3,11 +3,13 @@ import { useQuery } from '@tanstack/react-query';
 import { useAuth } from '@/auth';
 import { personalAccountIds } from '@/lib/accounts';
 import { supabase } from '@/lib/supabase';
+import { locale, tr } from '@/lib/i18n';
 
 export type Period = 'day' | 'week' | 'month' | 'year';
 export type Row = { type: 'income' | 'expense'; amount: number; date: string; hour: number; cat: string; color: string };
 
-const MONTHS = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+const monthShort = (i: number) => new Date(2024, i, 1).toLocaleDateString(locale(), { month: 'short' }).replace('.', '');
+const weekdayShort = (i: number) => new Date(2024, 0, 1 + i).toLocaleDateString(locale(), { weekday: 'short' }).replace('.', ''); // 2024-01-01 fue lunes
 const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 const startOfDay = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate());
 
@@ -18,17 +20,17 @@ export function periodRange(period: Period, offset: number) {
   if (period === 'day') {
     from = new Date(now.getFullYear(), now.getMonth(), now.getDate() + offset);
     to = new Date(from.getFullYear(), from.getMonth(), from.getDate() + 1);
-    label = offset === 0 ? 'Hoy' : offset === -1 ? 'Ayer' : from.toLocaleDateString('es-PE', { weekday: 'short', day: 'numeric', month: 'short' });
+    label = offset === 0 ? tr('Hoy') : offset === -1 ? tr('Ayer') : from.toLocaleDateString(locale(), { weekday: 'short', day: 'numeric', month: 'short' });
   } else if (period === 'week') {
     const monday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - ((now.getDay() + 6) % 7) + offset * 7);
     from = monday;
     to = new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + 7);
     const last = new Date(to.getFullYear(), to.getMonth(), to.getDate() - 1);
-    label = `${from.getDate()} ${MONTHS[from.getMonth()]} – ${last.getDate()} ${MONTHS[last.getMonth()]}`;
+    label = `${from.getDate()} ${monthShort(from.getMonth())} – ${last.getDate()} ${monthShort(last.getMonth())}`;
   } else if (period === 'month') {
     from = new Date(now.getFullYear(), now.getMonth() + offset, 1);
     to = new Date(from.getFullYear(), from.getMonth() + 1, 1);
-    label = from.toLocaleDateString('es-PE', { month: 'long', year: 'numeric' });
+    label = from.toLocaleDateString(locale(), { month: 'long', year: 'numeric' });
   } else {
     from = new Date(now.getFullYear() + offset, 0, 1);
     to = new Date(from.getFullYear() + 1, 0, 1);
@@ -39,12 +41,12 @@ export function periodRange(period: Period, offset: number) {
 
 function bucketInfo(period: Period, from: Date) {
   if (period === 'day') return { n: 24, idx: (r: Row) => r.hour, label: (i: number) => `${i}h` };
-  if (period === 'week') return { n: 7, idx: (r: Row) => Math.round((new Date(r.date + 'T00:00:00').getTime() - from.getTime()) / 86400000), label: (i: number) => ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'][i] };
+  if (period === 'week') return { n: 7, idx: (r: Row) => Math.round((new Date(r.date + 'T00:00:00').getTime() - from.getTime()) / 86400000), label: (i: number) => weekdayShort(i) };
   if (period === 'month') {
     const n = new Date(from.getFullYear(), from.getMonth() + 1, 0).getDate();
     return { n, idx: (r: Row) => Number(r.date.slice(8, 10)) - 1, label: (i: number) => String(i + 1) };
   }
-  return { n: 12, idx: (r: Row) => Number(r.date.slice(5, 7)) - 1, label: (i: number) => MONTHS[i] };
+  return { n: 12, idx: (r: Row) => Number(r.date.slice(5, 7)) - 1, label: (i: number) => monthShort(i) };
 }
 
 export type Report = {
