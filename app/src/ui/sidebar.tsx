@@ -17,6 +17,8 @@ const NAV: { href: Href; label: string; icon: IconName; active: IconName; match:
   { href: '/movements', label: 'Movimientos', icon: 'swap-vertical-outline', active: 'swap-vertical', match: (p) => p.startsWith('/movements') },
   { href: '/reports' as Href, label: 'Reportes', icon: 'bar-chart-outline', active: 'bar-chart', match: (p) => p.startsWith('/reports') },
   { href: '/savings' as Href, label: 'Planes de ahorro', icon: 'flag-outline', active: 'flag', match: (p) => p.startsWith('/savings') },
+  { href: '/budgets' as Href, label: 'Presupuestos', icon: 'speedometer-outline', active: 'speedometer', match: (p) => p.startsWith('/budgets') },
+  { href: '/recurring' as Href, label: 'Recurrentes', icon: 'repeat-outline', active: 'repeat', match: (p) => p.startsWith('/recurring') },
   { href: '/groups', label: 'Grupos', icon: 'people-outline', active: 'people', match: (p) => p.startsWith('/groups') || p.startsWith('/group/') },
   { href: '/profile', label: 'Perfil', icon: 'person-outline', active: 'person', match: (p) => p.startsWith('/profile') },
 ];
@@ -32,7 +34,7 @@ function Item({ label, icon, on, onPress, badge }: { label: string; icon: IconNa
         alignItems: 'center',
         gap: 12,
         paddingHorizontal: 14,
-        height: 46,
+        height: 42,
         borderRadius: 14,
         backgroundColor: on ? colors.accent + '24' : hovered ? (colors.dark ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.05)') : 'transparent',
       })}>

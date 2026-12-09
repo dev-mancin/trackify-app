@@ -13,7 +13,7 @@
 - **Transparencia**: un movimiento editado o eliminado nunca se borra; queda marcado con una etiqueta (naranja "Editado", roja "Eliminado") visible para todo el grupo.
 - **Historial de 4 meses**: los movimientos y avisos se conservan 4 meses y luego se borran solos (el saldo no cambia).
 - **Monedas**: 16 monedas (PEN, USD, EUR, CLP, MXN, COP, ARS, BRL…). Todos los montos y los avisos del grupo usan tu moneda; se guarda en tu perfil. No convierte valores.
-- **Panel de administrador**: estadísticas de uso, lista de usuarios y avisos. Reportes por día, semana, mes y año, y planes de ahorro con fecha meta (personales o de grupo). Solo para el correo registrado como administrador.
+- **Panel de administrador**: estadísticas de uso, lista de usuarios y avisos. Reportes por día, semana, mes y año, planes de ahorro con fecha meta, presupuestos con alertas, gastos recurrentes automáticos, búsqueda y exportación a CSV. Solo para el correo registrado como administrador.
 - **Web instalable (PWA)**: la misma app en navegador, responsiva para celular y PC.
 - **Personalización**: modo claro y oscuro, 10 colores de acento, foto de perfil y foto de grupo.
 

@@ -38,7 +38,7 @@ export default function Notifications() {
         {data?.map((n) => (
           <Row key={n.id} style={{ gap: 12, alignItems: 'flex-start' }}>
             <View style={{ width: 40, height: 40, borderRadius: 13, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.dark ? 'rgba(255,255,255,0.07)' : 'rgba(22,28,36,0.06)' }}>
-              <Ionicons name={n.kind === 'member' ? 'person-add' : n.kind === 'admin' ? 'megaphone' : 'swap-vertical'} size={18} color={colors.textMuted} />
+              <Ionicons name={n.kind === 'member' ? 'person-add' : n.kind === 'admin' ? 'megaphone' : n.kind === 'budget' ? 'speedometer' : 'swap-vertical'} size={18} color={colors.textMuted} />
             </View>
             <View style={{ flex: 1 }}>
               <Text style={{ fontWeight: '700' }}>{n.title}</Text>
