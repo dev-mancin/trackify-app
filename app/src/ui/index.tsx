@@ -529,8 +529,8 @@ export function Segmented<T extends string>({
                 Haptics.selectionAsync();
                 onChange(o.value);
               }}
-              style={[styles.seg, active && { backgroundColor: colors.accent }]}>
-              <Text variant="caption" style={{ color: active ? colors.accentText : colors.text, fontSize: 13 }}>
+              style={[styles.seg, options.length > 3 && { flexBasis: 'auto', flexShrink: 0 }, active && { backgroundColor: colors.accent }]}>
+              <Text variant="caption" numberOfLines={1} style={{ color: active ? colors.accentText : colors.text, fontSize: options.length > 3 ? 11.5 : 13, textAlign: 'center' }}>
                 {o.label}
               </Text>
             </Pressable>
@@ -554,7 +554,7 @@ const styles = StyleSheet.create({
   btnInner: { flexDirection: 'row', gap: 8, alignItems: 'center', justifyContent: 'center' },
   field: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 16 },
   segRow: { flexDirection: 'row', padding: 4, gap: 4 },
-  seg: { flex: 1, paddingVertical: 10, borderRadius: 12, alignItems: 'center' },
+  seg: { flexGrow: 1, flexShrink: 1, flexBasis: 0, minWidth: 0, paddingVertical: 10, paddingHorizontal: 2, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
 });
 
 /** Foto redonda o cuadrada con inicial como respaldo. */
