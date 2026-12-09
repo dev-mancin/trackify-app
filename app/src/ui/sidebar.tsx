@@ -15,6 +15,8 @@ type IconName = keyof typeof Ionicons.glyphMap;
 const NAV: { href: Href; label: string; icon: IconName; active: IconName; match: (p: string) => boolean }[] = [
   { href: '/', label: 'Inicio', icon: 'home-outline', active: 'home', match: (p) => p === '/' },
   { href: '/movements', label: 'Movimientos', icon: 'swap-vertical-outline', active: 'swap-vertical', match: (p) => p.startsWith('/movements') },
+  { href: '/reports' as Href, label: 'Reportes', icon: 'bar-chart-outline', active: 'bar-chart', match: (p) => p.startsWith('/reports') },
+  { href: '/savings' as Href, label: 'Planes de ahorro', icon: 'flag-outline', active: 'flag', match: (p) => p.startsWith('/savings') },
   { href: '/groups', label: 'Grupos', icon: 'people-outline', active: 'people', match: (p) => p.startsWith('/groups') || p.startsWith('/group/') },
   { href: '/profile', label: 'Perfil', icon: 'person-outline', active: 'person', match: (p) => p.startsWith('/profile') },
 ];

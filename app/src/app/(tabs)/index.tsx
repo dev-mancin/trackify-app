@@ -127,6 +127,23 @@ export default function Home() {
       </Glass>
       )}
 
+      <Row style={{ gap: desktop ? 22 : 12 }}>
+        {([['Reportes', 'bar-chart-outline', '/reports', 'Día, semana, mes y año'], ['Ahorro', 'flag-outline', '/savings', 'Planes con fecha meta']] as const).map(([label, icon, href, hint]) => (
+          <Pressable key={label} style={{ flex: 1 }} onPress={() => router.push(href as never)}>
+            <Card>
+              <Row style={{ gap: 12 }}>
+                <Ionicons name={icon} size={24} color={colors.accent} />
+                <View style={{ flex: 1 }}>
+                  <Text style={{ fontWeight: '700' }}>{label}</Text>
+                  <Text variant="caption" muted numberOfLines={1}>{hint}</Text>
+                </View>
+                <Ionicons name="chevron-forward" size={18} color={colors.textMuted} />
+              </Row>
+            </Card>
+          </Pressable>
+        ))}
+      </Row>
+
       <Cols ratios={[1, 1]}>
       <Card>
         <Text variant="heading">Gastos del mes por categoría</Text>

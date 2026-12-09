@@ -98,3 +98,24 @@ export function useSendBroadcast() {
     },
   });
 }
+
+export type AdminUser = { id: string; name: string; email: string; created_at: string; confirmed: boolean };
+const DEMO_USERS: AdminUser[] = [
+  ['Lucía Torres', 'lucia.torres@correo.com', 1], ['Carlos Ramos', 'carlos.ramos@correo.com', 3], ['Ana Quispe', 'ana.quispe@correo.com', 6],
+  ['Diego Soto', 'diego.soto@correo.com', 9], ['María Vega', 'maria.vega@correo.com', 14], ['Pedro Rojas', 'pedro.rojas@correo.com', 21],
+].map(([name, email, d], i) => ({ id: String(i), name: name as string, email: email as string, created_at: new Date(Date.now() - (d as number) * 86400000).toISOString(), confirmed: i !== 3 }));
+
+/** Lista de usuarios registrados (solo el administrador; la base lo comprueba). */
+export function useAdminUsers(enabled: boolean) {
+  const { session } = useAuth();
+  return useQuery({
+    queryKey: ['admin-users'],
+    enabled,
+    queryFn: async () => {
+      if (!session) return DEMO_USERS;
+      const { data, error } = await supabase.rpc('admin_list_users');
+      if (error) throw error;
+      return (data ?? []) as AdminUser[];
+    },
+  });
+}

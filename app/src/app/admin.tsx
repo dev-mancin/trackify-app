@@ -4,10 +4,10 @@ import { useRouter } from 'expo-router';
 import { useEffect, useState, type ReactNode } from 'react';
 import { Pressable, View } from 'react-native';
 
-import { useAdminMovements, useAdminOverview, useBroadcasts, useIsAdmin, useSendBroadcast } from '@/lib/admin';
+import { useAdminMovements, useAdminOverview, useAdminUsers, useBroadcasts, useIsAdmin, useSendBroadcast } from '@/lib/admin';
 import { CURRENCIES } from '@/lib/currency';
 import { useTheme } from '@/theme';
-import { Button, Card, Collapsible, Field, Screen, Segmented, Text } from '@/ui';
+import { Avatar, Button, Card, Collapsible, Field, Row, Screen, Segmented, Text } from '@/ui';
 import { Chart } from '@/ui/chart';
 
 const nf = (n: number) => Math.round(n).toLocaleString('es-PE');
@@ -24,10 +24,10 @@ const BLOCKS = [
   { id: 'history', label: 'Avisos enviados', icon: 'time-outline' },
 ] as const;
 
-function Kpi({ icon, label, value, hint }: { icon: keyof typeof Ionicons.glyphMap; label: string; value: string; hint?: string }) {
+function Kpi({ icon, label, value, hint, onPress }: { icon: keyof typeof Ionicons.glyphMap; label: string; value: string; hint?: string; onPress?: () => void }) {
   const { colors } = useTheme();
   return (
-    <View style={{ flexBasis: '47%', flexGrow: 1, minWidth: 140 }}>
+    <Pressable disabled={!onPress} onPress={onPress} style={{ flexBasis: '47%', flexGrow: 1, minWidth: 140 }}>
       <Card style={{ minHeight: 132 }}>
         <Ionicons name={icon} size={20} color={colors.accent} />
         <View style={{ gap: 2 }}>
@@ -36,7 +36,7 @@ function Kpi({ icon, label, value, hint }: { icon: keyof typeof Ionicons.glyphMa
         </View>
         {hint ? <Text variant="caption" muted style={{ fontSize: 11 }}>{hint}</Text> : null}
       </Card>
-    </View>
+    </Pressable>
   );
 }
 
@@ -86,6 +86,9 @@ export default function Admin() {
   const [body, setBody] = useState('');
   const [aud, setAud] = useState<'all' | 'families' | 'solo'>('all');
   const [done, setDone] = useState<string | null>(null);
+  const [showUsers, setShowUsers] = useState(false);
+  const [q, setQ] = useState('');
+  const users = useAdminUsers(Boolean(isAdmin) && showUsers);
   const [layout, setLayout] = useState<Layout>(DEFAULT);
 
   useEffect(() => {
@@ -142,7 +145,7 @@ export default function Admin() {
     id: 'kpis',
     node: (
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 14 }}>
-        <Kpi icon="person-outline" label="Personas" value={nf(d.users)} hint={`+${nf(d.new_7d)} en 7 días`} />
+        <Kpi icon="person-outline" label="Personas · ver lista" value={nf(d.users)} hint={`+${nf(d.new_7d)} en 7 días · toca para ver quiénes son`} onPress={() => setShowUsers((v) => !v)} />
         <Kpi icon="people-outline" label="Familias (2+ miembros)" value={nf(d.families)} hint={`${nf(d.groups)} grupos · ${d.avg_members} por grupo`} />
         <Kpi icon="pulse-outline" label="Activas en 30 días" value={nf(d.active_30d)} hint="registraron movimientos" />
         <Kpi icon="swap-vertical-outline" label="Movimientos" value={nf(d.movements)} hint={`${nf(d.movements_30d)} en 30 días`} />
@@ -151,6 +154,35 @@ export default function Admin() {
         <Kpi icon="notifications-outline" label="Dispositivos con avisos" value={nf(d.push_devices)} />
         <Kpi icon="mail-outline" label="Correos confirmados" value={nf(d.confirmed)} />
       </View>
+    ),
+  });
+  if (d && showUsers) blocks.push({
+    id: 'users',
+    node: (
+      <Card>
+        <Row style={{ justifyContent: 'space-between' }}>
+          <Text variant="heading">Usuarios registrados{users.data ? ` (${users.data.length})` : ''}</Text>
+          <Pressable onPress={() => setShowUsers(false)} hitSlop={10} accessibilityLabel="Cerrar lista"><Ionicons name="close" size={22} color={colors.textMuted} /></Pressable>
+        </Row>
+        <Field icon="search-outline" placeholder="Buscar por nombre o correo" value={q} onChangeText={setQ} autoCapitalize="none" />
+        {users.isLoading ? <Text muted>Cargando…</Text> : null}
+        {users.error ? <Text variant="caption" color={colors.danger}>{(users.error as Error).message}</Text> : null}
+        <View style={{ gap: 14 }}>
+          {(users.data ?? []).filter((u) => (u.name + ' ' + u.email).toLowerCase().includes(q.trim().toLowerCase())).map((u) => (
+            <Row key={u.id} style={{ gap: 12 }}>
+              <Avatar name={u.name} size={40} />
+              <View style={{ flex: 1 }}>
+                <Text style={{ fontWeight: '700' }} numberOfLines={1}>{u.name}</Text>
+                <Text variant="caption" muted numberOfLines={1}>{u.email}</Text>
+              </View>
+              <View style={{ alignItems: 'flex-end' }}>
+                <Text variant="caption" style={{ fontSize: 12 }}>{new Date(u.created_at).toLocaleDateString('es-PE', { day: 'numeric', month: 'short', year: 'numeric' })}</Text>
+                <Text variant="caption" muted style={{ fontSize: 11 }}>{u.confirmed ? 'Confirmado' : 'Sin confirmar'}</Text>
+              </View>
+            </Row>
+          ))}
+        </View>
+      </Card>
     ),
   });
   if (d && shown('chart')) blocks.push({

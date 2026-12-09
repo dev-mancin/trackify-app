@@ -52,6 +52,8 @@ function Routes() {
           <Stack.Screen name="(tabs)" />
           <Stack.Screen name="group-form" options={{ presentation: 'transparentModal', animation: 'fade' }} />
           <Stack.Screen name="notifications" options={{ animation: 'slide_from_right' }} />
+          <Stack.Screen name="reports" options={{ animation: 'slide_from_right' }} />
+          <Stack.Screen name="savings" options={{ animation: 'slide_from_right' }} />
           <Stack.Screen name="admin" options={{ animation: 'slide_from_right' }} />
           <Stack.Screen name="group/[id]" options={{ animation: 'slide_from_right' }} />
         </Stack.Protected>
