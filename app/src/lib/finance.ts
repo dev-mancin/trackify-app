@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { useAuth } from '@/auth';
+import { personalAccountIds } from '@/lib/accounts';
 import { demoTransactions } from '@/lib/demo';
 import { supabase } from '@/lib/supabase';
 
@@ -56,17 +57,19 @@ export function useSummary() {
       const { data: acc, error: e0 } = await supabase.rpc('ensure_personal_setup');
       if (e0) throw new Error(e0.message);
       const accountId = acc as string;
+      const ids = await personalAccountIds();
 
       const [{ data: cats, error: e1 }, { data: txs, error: e2 }, { data: bal, error: e3 }] = await Promise.all([
         supabase.from('categories').select('id,name,icon,color,kind').eq('owner_id', session.user.id).order('name'),
         supabase
           .from('transactions')
           .select('id,type,amount,occurred_on,note,category_id,deleted_at,edited_at,categories(name,icon,color)')
-          .eq('account_id', accountId)
+          .in('account_id', ids)
+          .neq('type', 'transfer')
           .order('occurred_on', { ascending: false })
           .order('created_at', { ascending: false })
           .limit(100),
-        supabase.from('account_balances').select('balance').eq('account_id', accountId).single(),
+        supabase.from('account_balances').select('balance').in('account_id', ids),
       ]);
       if (e1 || e2 || e3) throw new Error((e1 ?? e2 ?? e3)!.message);
 
@@ -107,7 +110,7 @@ export function useSummary() {
       });
       return {
         accountId,
-        balance: Number(bal?.balance ?? 0),
+        balance: (bal ?? []).reduce((s: number, b: any) => s + Number(b.balance), 0),
         income,
         expense,
         byCategory: [...per.values()].sort((a, b) => b.spent - a.spent).slice(0, 4),
@@ -134,7 +137,7 @@ export function useAddTransaction() {
       });
       if (error) throw new Error(error.message);
     },
-    onSuccess: () => qc.invalidateQueries({ queryKey: ['summary'] }),
+    onSuccess: () => { qc.invalidateQueries({ queryKey: ['summary'] }); qc.invalidateQueries({ queryKey: ['accounts'] }); },
   });
 }
 

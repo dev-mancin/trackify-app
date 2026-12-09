@@ -53,6 +53,7 @@ function Routes() {
           <Stack.Screen name="group-form" options={{ presentation: 'transparentModal', animation: 'fade' }} />
           <Stack.Screen name="notifications" options={{ animation: 'slide_from_right' }} />
           <Stack.Screen name="reports" options={{ animation: 'slide_from_right' }} />
+          <Stack.Screen name="accounts" options={{ animation: 'slide_from_right' }} />
           <Stack.Screen name="savings" options={{ animation: 'slide_from_right' }} />
           <Stack.Screen name="budgets" options={{ animation: 'slide_from_right' }} />
           <Stack.Screen name="recurring" options={{ animation: 'slide_from_right' }} />

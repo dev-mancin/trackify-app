@@ -128,8 +128,8 @@ export default function Home() {
       )}
 
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: desktop ? 22 : 12 }}>
-        {([['Reportes', 'bar-chart-outline', '/reports', 'Día, semana, mes y año'], ['Ahorro', 'flag-outline', '/savings', 'Planes con fecha meta'], ['Presupuestos', 'speedometer-outline', '/budgets', 'Topes por categoría'], ['Recurrentes', 'repeat-outline', '/recurring', 'Gastos automáticos']] as const).map(([label, icon, href, hint]) => (
-          <Pressable key={label} style={{ flexBasis: desktop ? '23%' : '47%', flexGrow: 1 }} onPress={() => router.push(href as never)}>
+        {([['Cuentas', 'wallet-outline', '/accounts', 'Saldos y transferencias'], ['Reportes', 'bar-chart-outline', '/reports', 'Día, semana, mes y año'], ['Ahorro', 'flag-outline', '/savings', 'Planes con fecha meta'], ['Presupuestos', 'speedometer-outline', '/budgets', 'Topes por categoría'], ['Recurrentes', 'repeat-outline', '/recurring', 'Gastos automáticos']] as const).map(([label, icon, href, hint]) => (
+          <Pressable key={label} style={{ flexBasis: desktop ? '15%' : '47%', flexGrow: 1 }} onPress={() => router.push(href as never)}>
             <Card>
               <Row style={{ gap: 12 }}>
                 <Ionicons name={icon} size={24} color={colors.accent} />

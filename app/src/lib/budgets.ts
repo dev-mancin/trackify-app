@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { useAuth } from '@/auth';
+import { personalAccountIds } from '@/lib/accounts';
 import { supabase } from '@/lib/supabase';
 
 export type BudgetRow = { categoryId: string; name: string; color: string; limit: number | null; spent: number };
@@ -24,12 +25,11 @@ export function useBudgets() {
     queryFn: async (): Promise<BudgetRow[]> => {
       if (!session) return DEMO;
       const uid = session.user.id;
-      const acc = await supabase.rpc('ensure_personal_setup');
-      if (acc.error) throw new Error(acc.error.message);
+      const ids = await personalAccountIds();
       const [cats, buds, txs] = await Promise.all([
         supabase.from('categories').select('id,name,color').eq('owner_id', uid).eq('kind', 'expense').order('name'),
         supabase.from('budgets').select('category_id,amount,month').eq('owner_id', uid).lte('month', monthStart()).order('month', { ascending: false }),
-        supabase.from('transactions').select('category_id,amount').eq('account_id', acc.data as string).eq('type', 'expense').is('deleted_at', null).gte('occurred_on', monthStart()).lt('occurred_on', nextMonthStart()).limit(5000),
+        supabase.from('transactions').select('category_id,amount').in('account_id', ids).eq('type', 'expense').is('deleted_at', null).gte('occurred_on', monthStart()).lt('occurred_on', nextMonthStart()).limit(5000),
       ]);
       const err = cats.error ?? buds.error ?? txs.error;
       if (err) throw new Error(err.message);

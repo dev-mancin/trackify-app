@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
 
+import { useAccounts } from '@/lib/accounts';
 import { useCurrency } from '@/lib/currency';
 import { useAddTransaction, useSummary } from '@/lib/finance';
 import { useMyGroups } from '@/lib/groups';
@@ -16,6 +17,8 @@ export function NewMovementForm({ close }: { close: () => void }) {
   const add = useAddTransaction();
   const { data: groups } = useMyGroups();
   const writable = (groups ?? []).filter((g) => g.role !== 'viewer' && g.invite_code !== 'demo');
+  const { data: accounts } = useAccounts();
+  const [acct, setAcct] = useState<string | null>(null); // null = cuenta principal
   const [dest, setDest] = useState<string | null>(null); // null = personal
   const [kind, setKind] = useState<'expense' | 'income'>('expense');
   const [amount, setAmount] = useState('');
@@ -31,13 +34,14 @@ export function NewMovementForm({ close }: { close: () => void }) {
     if (!data?.accountId) return setError('Esta función necesita una cuenta real (no el modo demo).');
     setError('');
     try {
-      let accountId = data.accountId;
+      let accountId = acct ?? data.accountId;
       if (dest) {
         const { data: acc, error: e } = await supabase.rpc('ensure_group_account', { gid: dest });
         if (e) throw new Error(e.message);
         accountId = acc as string;
       }
       await add.mutateAsync({ accountId, type: kind, amount: n, categoryId: dest ? null : cat, note });
+      setAcct(null);
       close();
     } catch (e) {
       setError((e as Error).message);
@@ -61,6 +65,19 @@ export function NewMovementForm({ close }: { close: () => void }) {
                 <Pressable key={o.id ?? 'p'} onPress={() => setDest(o.id)}
                   style={{ paddingHorizontal: 14, paddingVertical: 8, borderRadius: 12, borderWidth: 1, borderColor: on ? colors.accent : 'transparent', backgroundColor: colors.dark ? 'rgba(255,255,255,0.07)' : 'rgba(22,28,36,0.06)' }}>
                   <Text variant="caption" color={on ? colors.accent : colors.text}>{o.name}</Text>
+                </Pressable>
+              );
+            })}
+          </ScrollView>
+        ) : null}
+        {!dest && (accounts?.length ?? 0) > 1 ? (
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
+            {accounts!.map((a) => {
+              const on = (acct ?? data?.accountId) === a.id;
+              return (
+                <Pressable key={a.id} onPress={() => setAcct(a.main ? null : a.id)}
+                  style={{ paddingHorizontal: 14, paddingVertical: 8, borderRadius: 12, borderWidth: 1, borderColor: on ? colors.accent : 'transparent', backgroundColor: colors.dark ? 'rgba(255,255,255,0.07)' : 'rgba(22,28,36,0.06)' }}>
+                  <Text variant="caption" color={on ? colors.accent : colors.text}>{a.name}</Text>
                 </Pressable>
               );
             })}

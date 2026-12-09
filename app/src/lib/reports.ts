@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 
 import { useAuth } from '@/auth';
+import { personalAccountIds } from '@/lib/accounts';
 import { supabase } from '@/lib/supabase';
 
 export type Period = 'day' | 'week' | 'month' | 'year';
@@ -112,12 +113,17 @@ export function useReportRows(scope: string, period: Period, offset: number) {
     enabled: Boolean(session) || demo,
     queryFn: async (): Promise<Row[]> => {
       if (!session) return demoRows();
-      const acc = scope === 'personal' ? await supabase.rpc('ensure_personal_setup') : await supabase.rpc('ensure_group_account', { gid: scope });
-      if (acc.error) throw new Error(acc.error.message);
+      let ids: string[];
+      if (scope === 'personal') ids = await personalAccountIds();
+      else {
+        const acc = await supabase.rpc('ensure_group_account', { gid: scope });
+        if (acc.error) throw new Error(acc.error.message);
+        ids = [acc.data as string];
+      }
       const { data, error } = await supabase
         .from('transactions')
         .select('type,amount,occurred_on,created_at,categories(name,color)')
-        .eq('account_id', acc.data as string)
+        .in('account_id', ids)
         .is('deleted_at', null)
         .in('type', ['income', 'expense'])
         .gte('occurred_on', iso(prev.from))
