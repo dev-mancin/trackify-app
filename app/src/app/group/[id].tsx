@@ -2,6 +2,8 @@ import { Ionicons } from '@expo/vector-icons';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { ActivityIndicator, Pressable, Share, View } from 'react-native';
 
+import { money } from '@/lib/currency';
+import { computeSplit, useGroupPaid } from '@/lib/split';
 import { ROLE_LABEL, useGroupMembers, useMyGroups, useSetGroupPhoto } from '@/lib/groups';
 import { useTheme } from '@/theme';
 import { Avatar, Button, Card, Row, Screen, Text } from '@/ui';
@@ -14,6 +16,9 @@ export default function GroupDetail() {
   const { data: members, isLoading } = useGroupMembers(id);
   const group = groups?.find((g) => g.id === id);
   const setPhoto = useSetGroupPhoto(id);
+  const { data: paid } = useGroupPaid(id);
+  const split = computeSplit(paid ?? {}, (members ?? []).map((m) => m.user_id));
+  const nameOf = (uid: string) => members?.find((m) => m.user_id === uid)?.name ?? 'Miembro';
 
   const share = () =>
     Share.share({
@@ -48,6 +53,26 @@ export default function GroupDetail() {
         <Text variant="title" style={{ letterSpacing: 4 }} selectable>{group?.invite_code ?? '—'}</Text>
         <Text variant="caption" muted>Compártelo con quien quieras que entre al grupo.</Text>
         <Button label="Compartir código" icon="share-outline" onPress={share} />
+      </Card>
+
+      <Card>
+        <Text variant="heading">Reparto del mes</Text>
+        <Text variant="caption" muted>Gastos del grupo divididos a partes iguales. Total {money(split.total)} · {money(split.share)} por persona.</Text>
+        {members?.map((m) => {
+          const v = split.net.find((n) => n.id === m.user_id)?.v ?? 0;
+          return (
+            <Row key={m.user_id} style={{ justifyContent: 'space-between' }}>
+              <Text>{m.name}</Text>
+              <Text variant="caption" color={v > 0.009 ? colors.income : v < -0.009 ? colors.danger : colors.text}>
+                {v > 0.009 ? `le deben ${money(v)}` : v < -0.009 ? `debe ${money(-v)}` : 'al día'}
+              </Text>
+            </Row>
+          );
+        })}
+        {split.debts.length ? <Text variant="caption" style={{ fontWeight: '700' }}>Para saldar:</Text> : <Text variant="caption" muted>Nadie debe nada por ahora.</Text>}
+        {split.debts.map((d, i) => (
+          <Text key={i} variant="caption">{nameOf(d.from)} → {nameOf(d.to)}: {money(d.amount)}</Text>
+        ))}
       </Card>
 
       <Card>

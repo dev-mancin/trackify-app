@@ -3,7 +3,7 @@ import { useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Linking, Pressable, View } from 'react-native';
 
-import { useCreateCategory, useSummary } from '@/lib/finance';
+import { useSummary } from '@/lib/finance';
 import { useMyAvatar } from '@/lib/groups';
 
 import { useAuth } from '@/auth';
@@ -12,6 +12,7 @@ import { useIsAdmin } from '@/lib/admin';
 import { CURRENCIES, syncCurrency, useCurrency, useCurrencyStore } from '@/lib/currency';
 import { useDesktop } from '@/lib/desktop';
 import { Avatar, Button, Card, Cols, Collapsible, Field, Screen, Segmented, Text } from '@/ui';
+import { CategoryManager } from '@/ui/categories';
 
 const FEATURES_URL = 'https://trackify-web-ten.vercel.app/funciones.html';
 
@@ -23,24 +24,41 @@ export default function Profile() {
   const desktop = useDesktop();
   useEffect(() => { syncCurrency(cur.code); }, [cur.code]);
   const setCurrency = useCurrencyStore((s) => s.set);
-  const { displayName, session, signOut } = useAuth();
+  const { displayName, session, signOut, deleteAccount } = useAuth();
+  const [delOpen, setDelOpen] = useState(false);
+  const [delText, setDelText] = useState('');
+  const [delErr, setDelErr] = useState<string | null>(null);
+  const [delBusy, setDelBusy] = useState(false);
+  const doDelete = async () => {
+    setDelBusy(true);
+    const err = await deleteAccount();
+    setDelBusy(false);
+    if (err) setDelErr(err);
+  };
   const { avatar, change } = useMyAvatar();
   const { data: sum } = useSummary();
-  const createCat = useCreateCategory();
-  const [catName, setCatName] = useState('');
-  const addCat = async () => {
-    try {
-      await createCat.mutateAsync(catName);
-      setCatName('');
-    } catch {}
-  };
-  const expenseCats = (sum?.categories ?? []).filter((c) => c.kind === 'expense');
   const actions = (
     <View style={{ gap: desktop ? 22 : 16 }}>
           <View style={desktop ? { flexDirection: 'row', gap: 12 } : { gap: 16 }}>
             <View style={desktop ? { flex: 1 } : undefined}><Button label={desktop ? 'Ver funciones' : 'Ver funciones de Trackify'} icon="sparkles-outline" variant="glass" onPress={() => Linking.openURL(FEATURES_URL)} /></View>
             <View style={desktop ? { flex: 1 } : undefined}><Button label="Cerrar sesión" icon="log-out-outline" variant="danger" onPress={signOut} /></View>
           </View>
+          {session ? (
+            <View style={{ gap: 10 }}>
+              {delOpen ? (
+                <Card>
+                  <Text variant="heading">Borrar mi cuenta</Text>
+                  <Text variant="caption" muted>Se eliminan tu perfil, tus cuentas, movimientos, presupuestos y planes. En los grupos donde hay más personas, otra pasa a administrarlos. No se puede deshacer. Escribe BORRAR para confirmar.</Text>
+                  <Field icon="warning-outline" placeholder="BORRAR" autoCapitalize="characters" value={delText} onChangeText={setDelText} />
+                  {delErr ? <Text variant="caption" color={colors.danger}>{delErr}</Text> : null}
+                  <Button label="Borrar definitivamente" icon="trash-outline" variant="danger" loading={delBusy} onPress={() => (delText.trim().toUpperCase() === 'BORRAR' ? doDelete() : setDelErr('Escribe BORRAR para confirmar.'))} />
+                  <Button label="Cancelar" variant="glass" onPress={() => { setDelOpen(false); setDelText(''); setDelErr(null); }} />
+                </Card>
+              ) : (
+                <Button label="Borrar mi cuenta y mis datos" icon="trash-outline" variant="glass" onPress={() => setDelOpen(true)} />
+              )}
+            </View>
+          ) : null}
           {isAdmin ? <Button label="Panel de administrador" icon="stats-chart-outline" variant="glass" onPress={() => router.push('/admin' as never)} /> : null}
     </View>
   );
@@ -119,18 +137,8 @@ export default function Profile() {
         </Collapsible>
       </Card>
       <Card>
-        <Collapsible title="Categorías de gastos" right={<Text variant="caption" muted>{expenseCats.length}</Text>}>
-          <Text variant="caption" muted>Las categorías que crees no se pueden borrar después.</Text>
-          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-            {expenseCats.map((c) => (
-              <View key={c.id} style={{ paddingHorizontal: 12, paddingVertical: 7, borderRadius: 12, backgroundColor: colors.dark ? 'rgba(255,255,255,0.07)' : 'rgba(22,28,36,0.06)' }}>
-                <Text variant="caption">{c.name}</Text>
-              </View>
-            ))}
-          </View>
-          <Field icon="pricetag-outline" placeholder="Nueva categoría" value={catName} onChangeText={setCatName} />
-          {createCat.error ? <Text variant="caption" color={colors.danger}>{(createCat.error as Error).message}</Text> : null}
-          <Button label="Crear categoría" icon="add" onPress={addCat} loading={createCat.isPending} />
+        <Collapsible title="Categorías" right={<Text variant="caption" muted>{(sum?.categories ?? []).length}</Text>}>
+          <CategoryManager cats={sum?.categories ?? []} />
         </Collapsible>
       </Card>
         </>

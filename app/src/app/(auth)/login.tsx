@@ -42,6 +42,9 @@ export default function Login() {
       <Field icon="lock-closed-outline" placeholder="Contraseña" secureTextEntry value={password} onChangeText={setPassword} />
       {error ? <Text color={colors.danger} variant="caption">{error}</Text> : null}
       <Button label="Iniciar sesión" onPress={submit} loading={loading} />
+      <Link href={"/forgot" as never} asChild>
+        <Text style={{ textAlign: 'center' }} muted>¿Olvidaste tu contraseña?</Text>
+      </Link>
       <Link href="/register" asChild>
         <Text style={{ textAlign: 'center', fontWeight: '700' }} color={colors.accent}>Crear una cuenta</Text>
       </Link>

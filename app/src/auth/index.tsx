@@ -17,6 +17,12 @@ type AuthCtx = {
   pendingEmail: string | null;
   resendCode: (email: string) => Promise<string | null>;
   signOut: () => Promise<void>;
+  /** Envía un código de 6 dígitos al correo para restablecer la contraseña. */
+  recover: (email: string) => Promise<string | null>;
+  /** Valida el código y fija la nueva contraseña (queda con la sesión iniciada). */
+  resetWithCode: (email: string, code: string, password: string) => Promise<string | null>;
+  /** Borra la cuenta y todos sus datos (función de la base) y cierra la sesión. */
+  deleteAccount: () => Promise<string | null>;
 };
 
 const Ctx = createContext<AuthCtx | null>(null);
@@ -86,6 +92,24 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       resendCode: async (email) => {
         const { error } = await supabase.auth.resend({ type: 'signup', email: email.trim() });
         return error ? traducir(error.message) : null;
+      },
+      recover: async (email) => {
+        if (!isSupabaseConfigured) return 'Supabase aún no está configurado (falta el archivo .env).';
+        const { error } = await supabase.auth.resetPasswordForEmail(email.trim());
+        return error ? traducir(error.message) : null;
+      },
+      resetWithCode: async (email, code, password) => {
+        const v = await supabase.auth.verifyOtp({ email: email.trim(), token: code.trim(), type: 'recovery' });
+        if (v.error) return traducir(v.error.message);
+        const u = await supabase.auth.updateUser({ password });
+        return u.error ? traducir(u.error.message) : null;
+      },
+      deleteAccount: async () => {
+        const { error } = await supabase.rpc('delete_my_account');
+        if (error) return error.message;
+        setDemo(false);
+        await supabase.auth.signOut();
+        return null;
       },
       signOut: async () => {
         setDemo(false);

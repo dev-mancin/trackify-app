@@ -142,16 +142,32 @@ export function useCreateCategory() {
   const { session } = useAuth();
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: async (name: string) => {
+    mutationFn: async (v: { name: string; kind?: 'expense' | 'income'; color?: string; icon?: string }) => {
       if (!session) throw new Error('Esta función necesita una cuenta real (no el modo demo).');
-      const n = name.trim();
+      const n = v.name.trim();
       if (n.length < 2) throw new Error('El nombre es muy corto.');
       const { error } = await supabase
         .from('categories')
-        .insert({ owner_id: session.user.id, name: n, icon: 'pricetag', color: '#64748B', kind: 'expense' });
+        .insert({ owner_id: session.user.id, name: n, icon: v.icon ?? 'pricetag', color: v.color ?? '#64748B', kind: v.kind ?? 'expense' });
       if (error) throw new Error(error.message);
     },
     onSuccess: () => qc.invalidateQueries({ queryKey: ['summary'] }),
+  });
+}
+
+/** Cambia nombre, icono o color de una categoría propia (no se pueden borrar, para conservar el historial). */
+export function useUpdateCategory() {
+  const { session } = useAuth();
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (v: { id: string; name: string; icon: string; color: string }) => {
+      if (!session) throw new Error('Esta función necesita una cuenta real (no el modo demo).');
+      const n = v.name.trim();
+      if (n.length < 2) throw new Error('El nombre es muy corto.');
+      const { error } = await supabase.from('categories').update({ name: n, icon: v.icon, color: v.color }).eq('id', v.id);
+      if (error) throw new Error(error.message);
+    },
+    onSuccess: () => { qc.invalidateQueries({ queryKey: ['summary'] }); qc.invalidateQueries({ queryKey: ['budgets'] }); qc.invalidateQueries({ queryKey: ['report-rows'] }); },
   });
 }
 
